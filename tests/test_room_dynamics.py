@@ -13,6 +13,6 @@ def test_temp_rate_rejects_zero_heat_capacitance():
 
 def test_euler_loop_matches_hand_calculation():
     # Starting temp 18 end temp 27.94, 100kW 10 kg/s, C = 1,2e6 J/K, dt = 10 s, 200 steps
-    assert euler_loop(18, 18,10, 200, 100000, 10, 1200000)[2] == pytest.approx(19.60, abs=0.01) and euler_loop(18, 18,10, 200, 100000, 10, 1200000)[-1] == pytest.approx(27.94, abs=0.01)
+    assert euler_loop(18, 18,10, [100000] * 200, 10, 1200000)[2] == pytest.approx(19.60, abs=0.01) and euler_loop(18, 18,10, [100000] * 200, 10, 1200000)[-1] == pytest.approx(27.94, abs=0.01)
 
     
