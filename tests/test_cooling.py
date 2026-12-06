@@ -1,5 +1,5 @@
 import pytest
-from model.cooling import heat_dissipation_grav, heat_dissipation_comp
+from model.cooling import heat_dissipation_grav, heat_dissipation_comp, compressor_power_usage
 
 def test_heat_dissipation_gravity_matches_hand_calculation_for_winter():
     # Outside temp 10 degC, return air temp 30 degC, air mass flow rate 10 kg/s -> about 130 819 W (checked by hand)
@@ -20,3 +20,7 @@ def test_heat_dissipation_comp_matches_hand_calculation_for_spring():
 def test_heat_dissipation_comp_matches_hand_calculation_for_summer():
     # Outside temp 35 degC, return air temp 30 degC, supply air temp 20 degC, air mass flow rate 10 kg/s -> about 100 630.0 W (checked by hand)
     assert heat_dissipation_comp(35, 30, 20, 10) == pytest.approx(100630.0, abs=1)
+
+def test_compressor_power_usage_matches_hand_calculation():
+    # 55 346,5 W ciepła / COP 2,4 → ok. 23 061 W
+    assert compressor_power_usage(55346.5) == pytest.approx(23061.041, abs=0.001)
