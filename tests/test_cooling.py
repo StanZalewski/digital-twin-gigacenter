@@ -22,8 +22,8 @@ def test_heat_dissipation_comp_matches_hand_calculation_for_summer():
     assert heat_dissipation_comp(35, 30, 20, 10) == pytest.approx(100630.0, abs=1)
 
 def test_compressor_power_usage_matches_hand_calculation():
-    # 55 346,5 W ciepła / COP 2,4 → ok. 23 061 W
-    assert compressor_power_usage(55346.5) == pytest.approx(23061.041, abs=0.001)
+    # 55 346,5 W ciepła / COP_COMP 2,4 → ok. 23 061 W
+    assert compressor_power_usage(55346.5, 2.4) == pytest.approx(23061.041, abs=0.001)
 
 def test_fan_power_usage_matches_hand_calculation_max_power():
     # full fan power usage for m_dot_max => MAX_FAN_POWER W

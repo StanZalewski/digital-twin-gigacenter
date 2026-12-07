@@ -1,13 +1,16 @@
 from model.steady_state import C_A
 
-EFFICIENCY_HEAT_DUMP = 0.65                     #assumption specified in paper no.6 subchapter 5.1
-COP = 2.4                                       # coeficient of performance typicaly 2.4 - 4 for 120kW of max thermal cooling power with 50,6kW max power used.
-MAX_FAN_POWER = 3500                            #W, assumption specified in paper no.6 subchapter 5.1
-MAX_COOLING_POWER = 120000                      #W, asssumption specified in paper no.6 subchapter 5.1
-T_R_MAX = 35                                    #C, assumption specified in paper no.6 subchapter 5.3
-T_S_MAX = 27                                    #C, assumption specified in paper no.6 subchapter 5.3
+EFFICIENCY_HEAT_DUMP = 0.65                     # -, heat pipe heat exchange effectiveness, manufacturer minimum 65 % ([6] sec. 5.1), assumed constant
+T_R_MAX = 35                                    # degC, upper limit of return air temperature ([6] sec. 5.3)
+T_S_MAX = 27                                    # degC, upper limit of supply air temperature ([6] sec. 5.3)
+MAX_COOLING_POWER = 120000                      # W, maximum cooling capacity of one IHPC device ([6] sec. 5.1)
+MAX_FAN_POWER = 3500                            # W, input power of one evaporator fan ([6] sec. 5.1), assumed to be at full speed
+FAN_IN_SYSTEM = 2                               # evaporator fans per device, derived from the 50.6 kW max input power ([6] sec. 5.1), assumption
+MAX_COMP_POWER = 10900                          # W, input power of one compressor ([6] sec. 5.1)
+COMP_IN_SYSTEM = 3                              # compressors per device, one per DX sub-system ([6] sec. 5.1)
 
-M_DOT_MAX = MAX_COOLING_POWER / (C_A * (T_R_MAX - T_S_MAX))
+COP_COMP = MAX_COOLING_POWER / (COMP_IN_SYSTEM * MAX_COMP_POWER)  # -, compressor-only COP at full load (about 3.67), in reality it falls as outdoor temperature rises ([6] sec. 5.3)
+M_DOT_MAX = MAX_COOLING_POWER / (C_A * (T_R_MAX - T_S_MAX))  # kg/s, max air mass flow per device (about 14.9), from eq. (A4) in [6] Appendix A
 
 
 def heat_dissipation(temp_heated, temp_cooled, air_mass_flow_rate):
@@ -26,10 +29,10 @@ def heat_dissipation_comp(temp_outside, temp_return, temp_supply, air_mass_flow_
     else:
         return comp_heat
 
-def compressor_power_usage(heat_dissipation):
-    return heat_dissipation / COP
+def compressor_power_usage(heat_dissipation, cop_compressor = COP_COMP):
+    return heat_dissipation / cop_compressor
 
-def fan_power_usage(air_mass_flow_rate):
+def fan_power_usage(air_mass_flow_rate, max_fan_power=MAX_FAN_POWER ):
     if  air_mass_flow_rate < 0 or air_mass_flow_rate > M_DOT_MAX:
         raise ValueError("Value error")
-    return MAX_FAN_POWER * (air_mass_flow_rate / M_DOT_MAX)**3
+    return max_fan_power * (air_mass_flow_rate / M_DOT_MAX)**3
