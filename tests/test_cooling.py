@@ -1,5 +1,5 @@
 import pytest
-from model.cooling import heat_dissipation_grav, heat_dissipation_comp, compressor_power_usage, fan_power_usage, M_DOT_MAX, MAX_FAN_POWER
+from model.cooling import heat_dissipation_grav, heat_dissipation_comp, compressor_power_usage, fan_power_usage, M_DOT_MAX, MAX_EVAPORATOR_FAN_PWR, MAX_CONDENSER_FAN_PWR
 
 def test_heat_dissipation_gravity_matches_hand_calculation_for_winter():
     # Outside temp 10 degC, return air temp 30 degC, air mass flow rate 10 kg/s -> about 130 819 W (checked by hand)
@@ -26,20 +26,20 @@ def test_compressor_power_usage_matches_hand_calculation():
     assert compressor_power_usage(55346.5, 2.4) == pytest.approx(23061.041, abs=0.001)
 
 def test_fan_power_usage_matches_hand_calculation_max_power():
-    # full fan power usage for m_dot_max => MAX_FAN_POWER W
-    assert fan_power_usage(M_DOT_MAX) == pytest.approx(MAX_FAN_POWER, abs=1)
+    # full fan power usage for m_dot_max => MAX_EVAPORATOR_FAN_PWR W
+    assert fan_power_usage(M_DOT_MAX) == pytest.approx(MAX_EVAPORATOR_FAN_PWR, abs=1)
 
 def test_fan_power_usage_matches_hand_calculation_medium_power():
-    # medium fan power usage for m_dot_max/2 => MAX_FAN_POWER/8 W
-    assert fan_power_usage(M_DOT_MAX/2) == pytest.approx(MAX_FAN_POWER/8, abs=1)
+    # medium fan power usage for m_dot_max/2 => MAX_EVAPORATOR_FAN_PWR/8 W
+    assert fan_power_usage(M_DOT_MAX/2) == pytest.approx(MAX_EVAPORATOR_FAN_PWR/8, abs=1)
 
 def test_fan_power_usage_matches_hand_calculation_outside_range():
-    # outside range fan on positive side power usage for m_dot_max => MAX_FAN_POWER W
+    # outside range fan on positive side power usage for m_dot_max => MAX_EVAPORATOR_FAN_PWR W
     with pytest.raises(ValueError, match="Value error"):
             fan_power_usage(M_DOT_MAX+1)
 
 def test_fan_power_usage_matches_hand_calculation_outside_pos_range():
-    # outside range fan on negative side power usage for m_dot_max => MAX_FAN_POWER W
+    # outside range fan on negative side power usage for m_dot_max => MAX_EVAPORATOR_FAN_PWR W
     with pytest.raises(ValueError, match="Value error"):
             fan_power_usage(-1)
 
