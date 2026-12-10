@@ -38,3 +38,6 @@ def fan_power_usage(air_mass_flow_rate, max_fan_power=MAX_EVAPORATOR_FAN_PWR ):
     if  air_mass_flow_rate < 0 or air_mass_flow_rate > M_DOT_MAX:
         raise ValueError("Value error")
     return max_fan_power * (air_mass_flow_rate / M_DOT_MAX)**3
+
+def total_pwr_usage(comp_heat, air_mass_flow_rate):
+    return compressor_power_usage(comp_heat) + CONDENSER_FAN_IN_SYSTEM * fan_power_usage(air_mass_flow_rate, MAX_CONDENSER_FAN_PWR) + EVAPORATOR_FAN_IN_SYSTEM * fan_power_usage(air_mass_flow_rate, MAX_EVAPORATOR_FAN_PWR)

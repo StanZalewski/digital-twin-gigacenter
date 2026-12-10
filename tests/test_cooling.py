@@ -1,5 +1,5 @@
 import pytest
-from model.cooling import heat_dissipation_grav, heat_dissipation_comp, compressor_power_usage, fan_power_usage, M_DOT_MAX, MAX_EVAPORATOR_FAN_PWR, MAX_CONDENSER_FAN_PWR
+from model.cooling import heat_dissipation_grav, heat_dissipation_comp, compressor_power_usage, fan_power_usage, total_pwr_usage, M_DOT_MAX, MAX_EVAPORATOR_FAN_PWR, MAX_CONDENSER_FAN_PWR
 
 def test_heat_dissipation_gravity_matches_hand_calculation_for_winter():
     # Outside temp 10 degC, return air temp 30 degC, air mass flow rate 10 kg/s -> about 130 819 W (checked by hand)
@@ -42,4 +42,8 @@ def test_fan_power_usage_matches_hand_calculation_outside_pos_range():
     # outside range fan on negative side power usage for m_dot_max => MAX_EVAPORATOR_FAN_PWR W
     with pytest.raises(ValueError, match="Value error"):
             fan_power_usage(-1)
+
+def test_total_pwr_usage_matches_hand_calculation():
+    # 120 000 W of heat dissipation, M_DOT_MAX air mass flow rate => about 50 600 W (checked by hand)
+    assert total_pwr_usage(120000, M_DOT_MAX) == pytest.approx(50600, abs=200)
 
