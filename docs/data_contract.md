@@ -19,6 +19,8 @@ Interfaces of model A (physical model of one zone cooled by one IHPC device).
 Notes:
 - air_mass_flow_rate above M_DOT_MAX (about 14.9 kg/s) is clamped to M_DOT_MAX, a negative value raises ValueError.
 - heat_capacitance = 1 200 000 J/K is an assumption, to be calibrated.
+- For one rack (see docs/model_A.md): heat_capacitance = 200 000 J/K (assumption, range 1e5 - 5e5 J/K),
+  air_mass_flow_rate = 1.4906 kg/s, it_heat = 15 000 W (day) / 6 000 W (night).
 
 ### Outputs
 
@@ -26,6 +28,10 @@ Notes:
 |-----------------|------|-----------------------------------------------------------|
 | return_air_temp | degC | return air temperature at the end of the step             |
 | total_power     | W    | electric power of one cooling device (compressors + fans) |
+
+Notes:
+- Fan power is scaled to M_DOT_MAX of the whole IHPC device (about 14.9 kg/s),
+  so for one rack (1.49 kg/s) it is underestimated (about 18 W). To be fixed at module level (8 racks).
 
 ## Model A: run_simulation_list_mode (whole run)
 
@@ -57,3 +63,5 @@ Notes:
 - The step must be much smaller than the time constant of the zone, tau = C / (m_dot * C_A).
   For C = 1 200 000 J/K and m_dot = 10 kg/s, tau is about 120 s.
 - The step has to match the sampling interval of the data from B.
+- For one rack, C = 200 000 J/K and m_dot = 1.4906 kg/s give tau of about 133 s,
+  so the 10 s step is below tau / 10.
