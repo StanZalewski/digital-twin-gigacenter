@@ -4,6 +4,8 @@ EFFICIENCY_HEAT_DUMP = 0.65                     # -, heat pipe heat exchange eff
 T_R_MAX = 35                                    # degC, upper limit of return air temperature ([6] sec. 5.3)
 T_S_MAX = 27                                    # degC, upper limit of supply air temperature ([6] sec. 5.3)
 MAX_COOL_PWR = 120000                           # W, maximum cooling capacity of one IHPC device ([6] sec. 5.1)
+RACKS_PER_DEVICE = 8                            # racks served by one IHPC device, assumption (see docs/model_A.md)
+MAX_COOL_PWR_RACK = MAX_COOL_PWR / RACKS_PER_DEVICE  # W, cooling capacity per rack (15 kW), assumption: device capacity shared equally
 MAX_EVAPORATOR_FAN_PWR = 3500                   # W, input power of one evaporator fan ([6] sec. 5.1), assumed to be at full speed
 EVAPORATOR_FAN_IN_SYSTEM = 2                    # evaporator fans per device, derived from the 50.6 kW max input power ([6] sec. 5.1), assumption
 MAX_CONDENSER_FAN_PWR = 5500                    # W, input power of one condenser fan ([6] sec. 5.1), assumed to be at full speed
@@ -13,7 +15,7 @@ COMP_IN_SYSTEM = 3                              # compressors per device, one pe
 
 COP_COMP = MAX_COOL_PWR / (COMP_IN_SYSTEM * MAX_COMP_PWR)  # -, compressor-only COP at full load (about 3.67), in reality it falls as outdoor temperature rises ([6] sec. 5.3)
 M_DOT_MAX = MAX_COOL_PWR / (C_A * (T_R_MAX - T_S_MAX))  # kg/s, max air mass flow per device (about 14.9), from eq. (A4) in [6] Appendix A
-
+RACK_M_DOT_MAX = MAX_COOL_PWR_RACK / (C_A * (T_R_MAX - T_S_MAX))  # kg/s, max air mass flow per rack (about 1.86), same equation
 
 def heat_dissipation(temp_heated, temp_cooled, air_mass_flow_rate):
     return air_mass_flow_rate * C_A * (temp_heated - temp_cooled)
