@@ -57,6 +57,38 @@ Notes:
 | temp_return_list | degC | return air temperature, N + 1 values (first = start) |
 | total_pwr_list   | W    | electric power of one cooling device, N values       |
 
+## Model A: run_simulation_controlled (whole run with air flow control)
+
+Same as run_simulation_list_mode, but the air mass flow is computed in every step
+by the feedforward controller in model/control.py (feedforward_mass_flow).
+
+### Inputs
+
+| name              | unit | meaning                                            |
+|-------------------|------|----------------------------------------------------|
+| temp_return_start | degC | return air temperature at the start of run         |
+| temp_outside_list | degC | outdoor air temperature, one value per step        |
+| temp_supply       | degC | supply air temperature, constant                   |
+| it_heat_list      | W    | IT heat, one value per step                        |
+| temp_ref          | degC | setpoint for the return air temperature            |
+| m_dot_max         | kg/s | upper limit of air mass flow (rack: about 1.86)    |
+| heat_capacitance  | J/K  | thermal capacitance of the zone                    |
+| step              | s    | time step dt                                       |
+
+Notes:
+- temp_outside_list and it_heat_list must have the same length N, otherwise ValueError.
+- In every step m_dot = it_heat / (C_A * (temp_ref - temp_supply)), clipped to [0, m_dot_max].
+- temp_ref must be greater than temp_supply, otherwise ValueError.
+- The controller uses the exact IT heat (feedforward only, no feedback yet).
+
+### Outputs
+
+| name             | unit | meaning                                              |
+|------------------|------|------------------------------------------------------|
+| temp_return_list | degC | return air temperature, N + 1 values (first = start) |
+| total_pwr_list   | W    | electric power of one cooling device, N values       |
+| m_dot_list       | kg/s | air mass flow chosen by the controller, N values     |
+
 ## Time step
 
 - Default step: 10 s.
