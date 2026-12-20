@@ -1,5 +1,5 @@
 import pytest
-from model.simulation import model_a_step, run_simulation_list_mode
+from model.simulation import model_a_step, run_simulation_list_mode, run_simulation_controlled
 
 def test_model_a_step_matches_hand_calculation():
     # Equilibrium: IT heat equals the heat removed by the air, 10 kg/s * C_A * (30 - 22) degC = about 80 504 W,
@@ -23,3 +23,10 @@ def test_rack_stays_in_night_equilibrium():
     # so dT/dt = 0 and the return air temperature stays at 26 degC
     return_temp = run_simulation_list_mode(26, [15] * 100, 22, [6000] * 100, 1.4906, 200000, 10)[0]
     assert return_temp == pytest.approx([26] * 101, abs=0.01)
+
+def test_run_simulation_controlled_reaches_reference():
+    #comment: feedforward m_dot = 15 000 / (C_A * (32 - 22)) = about 1.49 kg/s,
+    #       so T_r goes from 26 degC to T_ref = 32 degC (tau about 133 s, 100 steps = 1000 s)
+    temp_return_list, total_pwr_list, m_dot_list = run_simulation_controlled(26, [15] * 100, 22, [15000] * 100, 32, 1.86, 200000, 10)
+    assert temp_return_list[-1] == pytest.approx(32, abs=0.01)
+    assert m_dot_list == pytest.approx([1.49] * 100, abs=0.01)

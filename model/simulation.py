@@ -1,5 +1,6 @@
 from model.cooling import heat_dissipation_comp, total_pwr_usage, M_DOT_MAX
 from model.room_dynamics import room_step
+from model.control import feedforward_mass_flow
 
 def model_a_step(temp_return, temp_outside, temp_supply, it_heat, air_mass_flow_rate, heat_capacitance, step):
     if air_mass_flow_rate < 0:
@@ -26,3 +27,17 @@ def run_simulation_list_mode(temp_return_start, temp_outside_list, temp_supply, 
         total_pwr_list.append(total_power)
 
     return temp_return_list, total_pwr_list
+
+def run_simulation_controlled(temp_return_start, temp_outside_list, temp_supply, it_heat_list, temp_ref, m_dot_max, heat_capacitance, step):
+    if len(temp_outside_list) != len(it_heat_list):
+        raise ValueError("ValueError - lenght of temp_outside_list and it_heat_list must be the same")
+    temp_return_list = [temp_return_start]
+    total_pwr_list = []
+    m_dot_list = []
+    for i in range(len(temp_outside_list)):
+        m_dot = feedforward_mass_flow(it_heat_list[i], temp_ref, temp_supply, m_dot_max)
+        temp_return, total_power = model_a_step(temp_return_list[i], temp_outside_list[i], temp_supply, it_heat_list[i], m_dot, heat_capacitance, step)
+        temp_return_list.append(temp_return)
+        total_pwr_list.append(total_power)
+        m_dot_list.append(m_dot)
+    return temp_return_list, total_pwr_list, m_dot_list
