@@ -97,3 +97,20 @@ Notes:
 - The step has to match the sampling interval of the data from B.
 - For one rack, C = 200 000 J/K and m_dot = 1.4906 kg/s give tau of about 133 s,
   so the 10 s step is below tau / 10.
+
+
+## Data B: rack measurements (one row per time step)
+
+| name              | unit | meaning                                          |
+|-------------------|------|--------------------------------------------------|
+| time_s            | s    | time from the start of the run                   |
+| rack_id           | -    | rack number (always 1 for now)                   |
+| it_heat_meas      | W    | measured IT heat, noisy                          |
+| temp_return_meas  | degC | measured return air temperature, noisy           |
+| temp_outside_meas | degC | measured outdoor air temperature                 |
+| sensor_ok         | -    | 1 = temperature reading available, 0 = missing   |
+
+Notes:
+- Sampling interval is 10 s, the same as the step of model A.
+- A missing reading is stored as NaN, not 0, because 0 degC would look like a real measurement.
+- Each row describes the start of a step. Model A returns N + 1 temperatures, so the last one is dropped.
