@@ -21,7 +21,7 @@ def rack_check():
     IT_heat_list = IT_heat.tolist()
     outside_temp_list = outside_temp.tolist()
 
-    return_temp_list, total_pwr_list, m_dot_list = run_simulation_controlled(TEMP_REF, outside_temp_list, TEMP_SUPPLY, IT_heat_list, TEMP_REF, RACK_M_DOT_MAX, HEAT_CAPACITANCE, STEP)
+    return_temp_list, total_pwr_list, m_dot_list = run_simulation_controlled(TEMP_REF, outside_temp_list, TEMP_SUPPLY, IT_heat_list, TEMP_REF, RACK_M_DOT_MAX, HEAT_CAPACITANCE, STEP, it_heat_estimate_list=(0.8 * IT_heat))
 
     fig, (ax1, ax2, ax3) = plt.subplots(3, 1, sharex=True)
     ax1.plot(hours, return_temp_list[1:])
