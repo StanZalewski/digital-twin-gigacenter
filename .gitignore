@@ -9,3 +9,4 @@ __pycache__/
 git 
 # macOS
 .DS_Store
+data/generated/

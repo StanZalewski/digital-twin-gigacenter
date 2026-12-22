@@ -114,3 +114,14 @@ Notes:
 - Sampling interval is 10 s, the same as the step of model A.
 - A missing reading is stored as NaN, not 0, because 0 degC would look like a real measurement.
 - Each row describes the start of a step. Model A returns N + 1 temperatures, so the last one is dropped.
+
+
+### Sensor assumptions
+
+| Parameter         | Value     | Note                                     |
+|-------------------|-----------|------------------------------------------|
+| temperature noise | 0.5 degC  | assumption, standard deviation           |
+| IT heat noise     | 3 %       | assumption, relative standard deviation  |
+| missing readings  | 5 %       | assumption, temperature sensor only      |
+| sensor failure    | 7:30-8:30 | assumption, day 1, covers the load step  |
+| outdoor sensor    | ideal     | assumption, no noise and no gaps for now |
