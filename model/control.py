@@ -10,3 +10,16 @@ def feedforward_mass_flow(it_heat, temp_ref, temp_supply, m_dot_max=M_DOT_MAX):
     elif m_dot > m_dot_max:
         m_dot = m_dot_max
     return m_dot
+
+class PIController:
+    def __init__(self, k_p, k_i, m_dot_max):
+        self.integral = 0
+        self.k_p = k_p
+        self.k_i = k_i
+        self.m_dot_max = m_dot_max
+
+    def correction(self, temp_return, temp_ref, step):
+        e = temp_return - temp_ref
+        self.integral = self.integral + e * step
+        
+        return self.k_p * e + self.k_i * self.integral
