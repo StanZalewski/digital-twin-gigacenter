@@ -28,14 +28,19 @@ def run_simulation_list_mode(temp_return_start, temp_outside_list, temp_supply, 
 
     return temp_return_list, total_pwr_list
 
-def run_simulation_controlled(temp_return_start, temp_outside_list, temp_supply, it_heat_list, temp_ref, m_dot_max, heat_capacitance, step):
+def run_simulation_controlled(temp_return_start, temp_outside_list, temp_supply, it_heat_list, temp_ref, m_dot_max, heat_capacitance, step, it_heat_estimate_list=None):
     if len(temp_outside_list) != len(it_heat_list):
         raise ValueError("ValueError - lenght of temp_outside_list and it_heat_list must be the same")
     temp_return_list = [temp_return_start]
     total_pwr_list = []
     m_dot_list = []
+    if it_heat_estimate_list is None:
+        controller_heat_list = it_heat_list
+    else:
+        controller_heat_list = it_heat_estimate_list
+
     for i in range(len(temp_outside_list)):
-        m_dot = feedforward_mass_flow(it_heat_list[i], temp_ref, temp_supply, m_dot_max)
+        m_dot = feedforward_mass_flow(controller_heat_list[i], temp_ref, temp_supply, m_dot_max)
         temp_return, total_power = model_a_step(temp_return_list[i], temp_outside_list[i], temp_supply, it_heat_list[i], m_dot, heat_capacitance, step)
         temp_return_list.append(temp_return)
         total_pwr_list.append(total_power)
