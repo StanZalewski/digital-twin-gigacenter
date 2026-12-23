@@ -17,10 +17,12 @@ START_VAR = 0.04                     # degC^2, start is known to about 0.2 degC
 
 
 def run_kalman_filter(
-    measurements: pd.DataFrame, heat_capacitance: float = HEAT_CAPACITANCE
+    measurements: pd.DataFrame,
+    heat_capacitance: float = HEAT_CAPACITANCE,
+    air_mass_flow: float = AIR_MASS_FLOW,
 ) -> np.ndarray:
     """Estimate the true return temperature from noisy, incomplete measurements."""
-    decay = 1 - STEP * AIR_MASS_FLOW * C_A / heat_capacitance
+    decay = 1 - STEP * air_mass_flow * C_A / heat_capacitance
     heat_gain = STEP / heat_capacitance
     it_heat = measurements["it_heat_meas"].to_numpy()
     temp_meas = measurements["temp_return_meas"].to_numpy()

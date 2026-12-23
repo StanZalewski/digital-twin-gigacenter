@@ -125,3 +125,20 @@ Notes:
 | missing readings  | 5 %       | assumption, temperature sensor only      |
 | sensor failure    | 7:30-8:30 | assumption, day 1, covers the load step  |
 | outdoor sensor    | ideal     | assumption, no noise and no gaps for now |
+
+### Drift scenario (data/drift.py)
+
+| Parameter     | Value        | Note                                       |
+|---------------|--------------|--------------------------------------------|
+| drift start   | day 2, 12:00 | assumption                                 |
+| air flow loss | 10 %         | assumption, clogged filter, sudden change  |
+
+## Data B: model versions (model_versions.csv, one row per calibration)
+
+| name             | unit | meaning                                 |
+|------------------|------|-----------------------------------------|
+| version          | -    | 1 = initial assumptions, then 2, 3, ... |
+| valid_from_s     | s    | time from which this version is used    |
+| heat_capacitance | J/K  | thermal capacitance of the rack         |
+| air_mass_flow    | kg/s | air mass flow through the rack          |
+| reason           | -    | why the model was changed               |
