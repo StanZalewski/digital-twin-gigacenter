@@ -111,11 +111,17 @@ Notes:
 | temp_return_meas  | degC | measured return air temperature, noisy           |
 | temp_outside_meas | degC | measured outdoor air temperature                 |
 | sensor_ok         | -    | 1 = temperature reading available, 0 = missing   |
+| temp_supply_meas  | degC | measured supply air temperature, noisy           |
+| air_mass_flow_meas | kg/s | measured air mass flow through the rack, noisy  |
+| cooling_power_meas | W    | measured electric power of the cooling, noisy   |
+| fan_speed_meas    | -    | measured fan speed, 1 = full speed, noisy        |
 
 Notes:
 - Sampling interval is 10 s, the same as the step of model A.
 - A missing reading is stored as NaN, not 0, because 0 degC would look like a real measurement.
 - Each row describes the start of a step. Model A returns N + 1 temperatures, so the last one is dropped.
+- sensor_ok describes only the return air temperature sensor.
+- fan_speed_meas and air_mass_flow_meas together show a blocked rack: the fans keep their speed, the air flow drops.
 
 
 ### Sensor assumptions
@@ -127,6 +133,10 @@ Notes:
 | missing readings  | 5 %       | assumption, temperature sensor only      |
 | sensor failure    | 7:30-8:30 | assumption, day 1, covers the load step  |
 | outdoor sensor    | ideal     | assumption, no noise and no gaps for now |
+| supply temp noise | 0.2 degC  | assumption, standard deviation           |
+| air flow noise    | 5 %       | assumption, relative standard deviation  |
+| cooling power noise | 2 %     | assumption, relative standard deviation  |
+| fan speed noise   | 1 %       | assumption, relative standard deviation  |
 
 ### Drift scenario (data/drift.py)
 
@@ -144,3 +154,32 @@ Notes:
 | heat_capacitance | J/K  | thermal capacitance of the rack         |
 | air_mass_flow    | kg/s | air mass flow through the rack          |
 | reason           | -    | why the model was changed               |
+
+## Data B: raw telemetry (data/telemetry.py, one row per message)
+
+| name      | unit | meaning                                                  |
+|-----------|------|----------------------------------------------------------|
+| arrival_s | s    | time when the message arrived, from the start of the run |
+| rack_id   | -    | rack number                                              |
+| sensor    | -    | name of the measurement column, for example it_heat_meas |
+| value     | -    | measured value, unit as in the measurement table         |
+
+data/sync.py turns the raw telemetry into the measurement table above:
+- the known delay of every sensor is subtracted from arrival_s,
+- each row uses the newest reading taken before it, never a future one,
+- a reading is held for at most 3 sensor periods, then the value is NaN,
+- a return air temperature reading is used only once, so the Kalman filter does not count it twice.
+
+### Sensor timing (assumptions)
+
+| sensor             | period | delay |
+|--------------------|--------|-------|
+| it_heat_meas       | 30 s   | 5 s   |
+| temp_return_meas   | 10 s   | 20 s  |
+| temp_outside_meas  | 300 s  | 60 s  |
+| temp_supply_meas   | 30 s   | 20 s  |
+| air_mass_flow_meas | 30 s   | 10 s  |
+| cooling_power_meas | 60 s   | 5 s   |
+| fan_speed_meas     | 10 s   | 5 s   |
+
+Every reading is also taken up to 3 s late (jitter). The delays are assumed to be known.
