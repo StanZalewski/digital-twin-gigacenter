@@ -15,6 +15,8 @@ Interfaces of model A (physical model of one zone cooled by one IHPC device).
 | air_mass_flow_rate | kg/s | air mass flow through the cooling device    |
 | heat_capacitance   | J/K  | thermal capacitance of the zone             |
 | step               | s    | time step dt                                |
+| it_heat_estimate_list | W    | optional, IT heat seen by the controller; None = exact it_heat_list          |
+| pi_controller         | -    | optional, PIController object from model/control.py; None = feedforward only |
 
 Notes:
 - air_mass_flow_rate above M_DOT_MAX (about 14.9 kg/s) is clamped to M_DOT_MAX, a negative value raises ValueError.
