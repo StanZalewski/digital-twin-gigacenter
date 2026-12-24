@@ -5,7 +5,6 @@ import numpy as np
 import pandas as pd
 
 from data.generate import SEED
-from scripts.one_rack_check import STEP
 
 MAX_JITTER_S = 3.0  # s, assumption: readings are taken up to 3 s late
 
@@ -32,10 +31,10 @@ SENSOR_TIMING = {
 
 def make_raw_telemetry(measurements: pd.DataFrame) -> pd.DataFrame:
     """Split the measurement table into single messages, sorted by arrival time."""
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng([SEED, 1])  # own stream, so jitter does not repeat the noise
     streams = []
     for sensor, timing in SENSOR_TIMING.items():
-        sampled = measurements.iloc[:: timing.period_s // STEP]
+        sampled = measurements[measurements["time_s"] % timing.period_s == 0]
         jitter_s = rng.uniform(0, MAX_JITTER_S, len(sampled))
         streams.append(pd.DataFrame({
             "arrival_s": sampled["time_s"] + jitter_s + timing.delay_s,

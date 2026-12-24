@@ -39,7 +39,9 @@ FAN_SPEED = AIR_MASS_FLOW / RACK_M_DOT_MAX
 OUTPUT_DIR = Path("data/generated")
 
 
-def simulate_truth() -> pd.DataFrame:
+def simulate_truth(
+    heat_capacitance: float = HEAT_CAPACITANCE, air_mass_flow: float = AIR_MASS_FLOW
+) -> pd.DataFrame:
     """Run model A for one rack and return the true values, one row per step."""
     time_s = np.arange(0, N_DAYS * 24 * 3600, STEP)
     hour_of_day = time_s / 3600 % 24
@@ -49,7 +51,7 @@ def simulate_truth() -> pd.DataFrame:
 
     temp_return, cooling_power = run_simulation_list_mode(
         RACK_TEMP_NIGHT, temp_outside.tolist(), TEMP_SUPPLY, it_heat.tolist(),
-        AIR_MASS_FLOW, HEAT_CAPACITANCE, STEP,
+        air_mass_flow, heat_capacitance, STEP,
     )
     return pd.DataFrame({
         "time_s": time_s,
@@ -58,7 +60,7 @@ def simulate_truth() -> pd.DataFrame:
         "temp_return": temp_return[:-1],  # N + 1 values, drop the last one
         "temp_outside": temp_outside,
         "temp_supply": float(TEMP_SUPPLY),
-        "air_mass_flow": AIR_MASS_FLOW,
+        "air_mass_flow": air_mass_flow,
         "cooling_power": cooling_power,
         "fan_speed": FAN_SPEED,
     })

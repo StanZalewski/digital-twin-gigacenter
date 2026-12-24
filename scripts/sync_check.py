@@ -1,8 +1,6 @@
 """Show why the sensor delays have to be corrected before the calibration of C."""
 import logging
 
-import pandas as pd
-
 from data.generate import OUTPUT_DIR, add_sensor_faults, simulate_truth
 from data.sync import synchronize
 from data.telemetry import make_raw_telemetry
@@ -27,12 +25,18 @@ def sync_check() -> None:
 
     logger.info("Messages: %d, rows after sync: %d", len(telemetry), len(synced))
     logger.info("True C:                    %.0f J/K", HEAT_CAPACITANCE)
-    logger.info("C, ideal data:             %.0f J/K", calibrate(measurements))
-    logger.info("C, synchronized:           %.0f J/K", calibrate(synced))
-    logger.info("C, delays not corrected:   %.0f J/K", calibrate(not_corrected))
+    tables = {
+        "ideal data": measurements,
+        "synchronized": synced,
+        "delay not corrected": not_corrected,
+    }
+    for name, table in tables.items():
+        fit = calibrate(table)
+        logger.info("C, %-23s %.0f J/K +- %.0f %%", f"{name}:", fit.heat_capacitance,
+                    100 * fit.heat_capacitance_error)
 
-    true_temp = pd.merge(synced[["time_s"]], truth, on="time_s", how="left")["temp_return"]
-    log_error("Filter, synced", run_kalman_filter(synced) - true_temp)
+    true_temp = synced[["time_s"]].merge(truth, on="time_s", how="left")["temp_return"]
+    log_error("Filter, synced", run_kalman_filter(synced)["temp_return_est"] - true_temp)
 
 
 if __name__ == "__main__":
