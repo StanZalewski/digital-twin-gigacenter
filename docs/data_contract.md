@@ -111,11 +111,18 @@ Notes:
 | temp_return_meas  | degC | measured return air temperature, noisy           |
 | temp_outside_meas | degC | measured outdoor air temperature                 |
 | sensor_ok         | -    | 1 = temperature reading available, 0 = missing   |
+| temp_supply_meas  | degC | measured supply air temperature, noisy           |
+| air_mass_flow_meas | kg/s | measured air mass flow through the rack, noisy  |
+| cooling_power_meas | W    | measured electric power of the cooling, noisy   |
+| fan_speed_meas    | -    | measured fan speed, 1 = full speed, noisy        |
 
 Notes:
 - Sampling interval is 10 s, the same as the step of model A.
 - A missing reading is stored as NaN, not 0, because 0 degC would look like a real measurement.
 - Each row describes the start of a step. Model A returns N + 1 temperatures, so the last one is dropped.
+- sensor_ok describes only the return air temperature sensor.
+- fan_speed_meas and air_mass_flow_meas together show a blocked rack: the fans keep their speed, the air flow drops.
+- truth.csv has the same signals without _meas: the exact values, only to check the results. A real rack has no such file.
 
 
 ### Sensor assumptions
@@ -127,3 +134,99 @@ Notes:
 | missing readings  | 5 %       | assumption, temperature sensor only      |
 | sensor failure    | 7:30-8:30 | assumption, day 1, covers the load step  |
 | outdoor sensor    | ideal     | assumption, no noise and no gaps for now |
+| supply temp noise | 0.2 degC  | assumption, standard deviation           |
+| air flow noise    | 5 %       | assumption, relative standard deviation  |
+| cooling power noise | 2 %     | assumption, relative standard deviation  |
+| fan speed noise   | 1 %       | assumption, relative standard deviation  |
+
+The Kalman filter uses the same noise values to calculate its uncertainty.
+
+### Drift scenario (data/drift.py)
+
+| Parameter     | Value        | Note                                       |
+|---------------|--------------|--------------------------------------------|
+| drift start   | day 2, 12:00 | assumption                                 |
+| air flow loss | 10 %         | assumption, clogged filter, sudden change  |
+
+### PI controller scenario (data/controlled.py)
+
+- The controller of model A changes the air flow in every step, fan_speed follows it (clean rack).
+- The controller sees 80 % of the true IT heat, the same assumption as in scripts/rack_control_check.py.
+
+## Data B: digital state (digital_state.csv, one row per time step and rack)
+
+This is the table to use in the KPIs and in the dashboard, it has no gaps.
+
+| name            | unit | meaning                                                         |
+|-----------------|------|-----------------------------------------------------------------|
+| time_s          | s    | time from the start of the run                                  |
+| rack_id         | -    | rack number                                                     |
+| temp_return_est | degC | estimated return air temperature                                |
+| temp_return_std | degC | its standard deviation, the truth is within 2 of them in 95 %   |
+| model_version   | -    | version from model_versions.csv used in this row                |
+
+## Data B: model versions (model_versions.csv, one row per calibration)
+
+| name             | unit | meaning                                                          |
+|------------------|------|------------------------------------------------------------------|
+| version          | -    | 1 = initial assumptions, 2 = calibrated on day 1, then 3, 4, ... |
+| valid_from_s     | s    | time from which this version is used                             |
+| heat_capacitance | J/K  | thermal capacitance of the rack                                  |
+| air_mass_flow    | kg/s | air mass flow through the rack at the nominal fan speed (0.8)    |
+| uses_thermometer | -    | False = it does not fit the other sensors and is not used        |
+| reason           | -    | why the model was changed                                        |
+
+The digital state can be rebuilt from the measurements and this table (run_versions).
+
+### What the digital state does when something breaks
+
+| what breaks                          | how it is seen                            | reaction                                      |
+|--------------------------------------|-------------------------------------------|-----------------------------------------------|
+| clogged filter                       | temperature and flow meter both change    | new air flow, new model version               |
+| thermometer wrong or frozen          | temperature changes, flow meter does not  | model works without the thermometer           |
+| thermometer silent                   | NaN                                       | model works alone until the sensor is back    |
+| error codes (0 or 85 degC)           | far from the prediction                   | the reading is cut to 3 standard deviations   |
+| power meter or fan sensor silent     | no new reading for 90 s                   | thermometer is trusted more, larger std       |
+| power meter frozen                   | the same value again and again            | as above                                      |
+| supply air temperature changes       | temp_supply_meas                          | used in every step of the filter              |
+
+Known limits:
+- The twin has one heat balance, so it cannot tell which sensor is wrong. It always assumes the return air thermometer.
+  If the power meter or the supply air sensor is wrong instead, the good thermometer is dropped and the error is 1 degC or more.
+- temp_supply_meas has to be measured at the inlet of the rack. A sensor at the cooling unit does not see warm air that
+  flows back to the inlet, and this also looks like a wrong thermometer.
+- Air flow losses below about 5 % give no alarm. After an alarm the twin needs 30 min of data to react.
+- Day 1 is used for the calibration, so the sensors have to be healthy on that day.
+- A power meter with a coarse resolution can repeat a value at a constant load, then it looks frozen.
+- C is known to about 6 % after one day and 3.5 % after two days, because it shows only during load steps.
+- scripts/faults_check.py shows the error of the twin in every scenario.
+
+## Data B: raw telemetry (data/telemetry.py, one row per message)
+
+| name      | unit | meaning                                                  |
+|-----------|------|----------------------------------------------------------|
+| arrival_s | s    | time when the message arrived, from the start of the run |
+| rack_id   | -    | rack number                                              |
+| sensor    | -    | name of the measurement column, for example it_heat_meas |
+| value     | -    | measured value, unit as in the measurement table         |
+
+data/sync.py turns the raw telemetry into the measurement table above:
+- the known delay of every sensor is subtracted from arrival_s,
+- each row holds the readings taken in the 10 s before it, never a future one,
+- a reading is used in one row only, the rows between two readings of a slow sensor are NaN,
+- to fill these rows use the last reading, for example table["it_heat_meas"].ffill().
+
+### Sensor timing (assumptions)
+
+| sensor             | period | delay |
+|--------------------|--------|-------|
+| it_heat_meas       | 30 s   | 5 s   |
+| temp_return_meas   | 10 s   | 20 s  |
+| temp_outside_meas  | 300 s  | 60 s  |
+| temp_supply_meas   | 30 s   | 20 s  |
+| air_mass_flow_meas | 30 s   | 10 s  |
+| cooling_power_meas | 60 s   | 5 s   |
+| fan_speed_meas     | 10 s   | 5 s   |
+
+Every reading is also taken up to 3 s late (jitter). The delays are assumed to be known:
+an error of 10 s in the delay of the thermometer changes the calibrated C by about 8 %.
