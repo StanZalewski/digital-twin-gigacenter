@@ -1,0 +1,31 @@
+generator,scenario,no alarm,right cause,cannot tell,wrong cause,alarm before the fault
+same model,healthy,30,0,0,0,0
+same model,thermometer silent 6 h,30,0,0,0,0
+same model,thermometer frozen,0,30,0,0,0
+same model,thermometer +1 degC,0,30,0,0,0
+same model,"thermometer +1 degC, 20 min",30,0,0,0,0
+same model,1 % error codes,30,0,0,0,0
+same model,power meter +1.5 kW,0,30,0,0,0
+same model,power meter frozen,30,0,0,0,0
+same model,"power meter shows 0, 1 h",30,0,0,0,0
+same model,"fan sensor shows 0, 1 h",30,0,0,0,0
+same model,inlet sensor +1 degC,0,30,0,0,0
+same model,air flow -10 %,0,30,0,0,0
+same model,supply air +-0.5 degC,30,0,0,0,0
+second thermal mass,healthy,30,0,0,0,0
+slow thermometer,healthy,30,0,0,0,0
+hidden heat,healthy,30,0,0,0,0
+all three,healthy,30,0,0,0,0
+all three,thermometer silent 6 h,29,0,1,0,0
+all three,thermometer frozen,0,30,0,0,0
+all three,thermometer +1 degC,0,30,0,0,0
+all three,"thermometer +1 degC, 20 min",30,0,0,0,0
+all three,1 % error codes,30,0,0,0,0
+all three,power meter +1.5 kW,0,30,0,0,0
+all three,power meter frozen,30,0,0,0,0
+all three,"power meter shows 0, 1 h",30,0,0,0,0
+all three,"fan sensor shows 0, 1 h",30,0,0,0,0
+all three,inlet sensor +1 degC,0,30,0,0,0
+all three,air flow -10 %,0,30,0,0,0
+all three,supply air +-0.5 degC,30,0,0,0,0
+"all three, twice as large",healthy,3,0,27,0,29
