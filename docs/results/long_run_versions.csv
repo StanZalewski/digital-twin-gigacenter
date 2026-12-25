@@ -1,0 +1,14 @@
+day,reason
+1.0,initial assumptions
+2.0,C (+-5%) and air flow calibrated on day 1
+5.921412037037037,"cannot tell: air flow changed or inlet sensor is wrong or power meter is wrong or thermometer is wrong, alarm at 117.58 h"
+6.074884259259259,"thermometer fits again, alarm at 117.58 h is over"
+6.610416666666667,"air flow changed, -3% since day 1, alarm at 134.12 h"
+8.594791666666666,"air flow changed, -6% since day 1, alarm at 181.76 h"
+10.538541666666667,"air flow changed, -9% since day 1, alarm at 228.39 h"
+11.893287037037037,"cannot tell: inlet sensor is wrong or power meter is wrong or thermometer is wrong, alarm at 260.90 h"
+12.076157407407408,"thermometer fits again, alarm at 260.90 h is over"
+12.466550925925926,"air flow changed, -0% since day 1, alarm at 274.68 h"
+16.46516203703704,"thermometer is wrong, not used any more, alarm at 370.64 h"
+18.546180555555555,"thermometer fits again, alarm at 370.64 h is over"
+21.49837962962963,"power meter is wrong, not used any more, alarm at 491.44 h"

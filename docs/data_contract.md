@@ -101,20 +101,22 @@ Notes:
   so the 10 s step is below tau / 10.
 
 
-## Data B: rack measurements (one row per time step)
+## Data B: rack measurements (one row per time step and rack)
 
 | name              | unit | meaning                                          |
 |-------------------|------|--------------------------------------------------|
 | time_s            | s    | time from the start of the run                   |
-| rack_id           | -    | rack number (always 1 for now)                   |
+| rack_id           | -    | rack number: 1, 2, 3, ...                        |
 | it_heat_meas      | W    | measured IT heat, noisy                          |
 | temp_return_meas  | degC | measured return air temperature, noisy           |
 | temp_outside_meas | degC | measured outdoor air temperature                 |
 | sensor_ok         | -    | 1 = temperature reading available, 0 = missing   |
-| temp_supply_meas  | degC | measured supply air temperature, noisy           |
+| temp_supply_meas  | degC | measured supply air temperature at the cooling unit, noisy |
 | air_mass_flow_meas | kg/s | measured air mass flow through the rack, noisy  |
 | cooling_power_meas | W    | measured electric power of the cooling, noisy   |
 | fan_speed_meas    | -    | measured fan speed, 1 = full speed, noisy        |
+| temp_inlet_meas   | degC | measured air temperature at the inlet of the rack, noisy |
+| temp_server_meas  | degC | measured temperature inside one server of the rack, noisy |
 
 Notes:
 - Sampling interval is 10 s, the same as the step of model A.
@@ -122,6 +124,12 @@ Notes:
 - Each row describes the start of a step. Model A returns N + 1 temperatures, so the last one is dropped.
 - sensor_ok describes only the return air temperature sensor.
 - fan_speed_meas and air_mass_flow_meas together show a blocked rack: the fans keep their speed, the air flow drops.
+- temp_supply_meas and temp_outside_meas come from one sensor, so all racks have the same value. Every rack has its own
+  temp_inlet_meas, which also shows warm air from other racks. The digital twin uses temp_inlet_meas.
+- temp_server_meas works as a second power meter, because a server is warmer when it gets more heat. This is true when all
+  servers of the rack have the same share of the load (assumption). In a real rack use the mean of several servers.
+- cooling_power_meas is the share of one rack, because model A calculates every rack separately. A real cooling unit has
+  one meter for all its racks, to be fixed together with the fan power at module level.
 - truth.csv has the same signals without _meas: the exact values, only to check the results. A real rack has no such file.
 
 
@@ -135,11 +143,23 @@ Notes:
 | sensor failure    | 7:30-8:30 | assumption, day 1, covers the load step  |
 | outdoor sensor    | ideal     | assumption, no noise and no gaps for now |
 | supply temp noise | 0.2 degC  | assumption, standard deviation           |
+| inlet temp noise  | 0.2 degC  | assumption, standard deviation           |
+| server temp noise | 0.5 degC  | assumption, standard deviation           |
 | air flow noise    | 5 %       | assumption, relative standard deviation  |
 | cooling power noise | 2 %     | assumption, relative standard deviation  |
 | fan speed noise   | 1 %       | assumption, relative standard deviation  |
 
 The Kalman filter uses the same noise values to calculate its uncertainty.
+
+### Temperature inside a server (data/generate.py)
+
+temp_server = temp_inlet + 24 degC * (it_heat / 15 kW) * (air_mass_flow / 1.4906 kg/s) ** -0.5
+
+- 24 degC and the exponent are assumptions. Our fit to one rack of real servers (public data of the Marconi100
+  supercomputer, https://zenodo.org/records/7541722) gives 0.5 for a processor, 0.6 for a graphics card, 0.8 for the
+  memory and 0.9 for the expansion cards.
+- The digital twin does not know these values. It finds them on day 1, and the warming per watt again after every change of
+  the air flow. The exponent shows only when the fans change their speed (PI controller), otherwise the twin uses 0.7.
 
 ### Drift scenario (data/drift.py)
 
@@ -148,10 +168,30 @@ The Kalman filter uses the same noise values to calculate its uncertainty.
 | drift start   | day 2, 12:00 | assumption                                 |
 | air flow loss | 10 %         | assumption, clogged filter, sudden change  |
 
+add_slow_clogging makes the same fault grow bit by bit from day 2 on, for example by 2 % a day (assumption).
+
 ### PI controller scenario (data/controlled.py)
 
 - The controller of model A changes the air flow in every step, fan_speed follows it (clean rack).
 - The controller sees 80 % of the true IT heat, the same assumption as in scripts/rack_control_check.py.
+
+### Several racks (data/racks.py)
+
+Inlet air of rack i = supply air + sum over j of K[i, j] * (return air of rack j - supply air)
+
+| Parameter       | Value          | Note                                                          |
+|-----------------|----------------|---------------------------------------------------------------|
+| K of neighbours | 5 %            | assumption, share of the rise of a rack that reaches the next |
+| K of the others | 0              | assumption, also the own warm air does not come back          |
+| load            | 1.5 h later    | assumption, every next rack starts its day load later         |
+
+- This is the usual way to describe hot air recirculation, see for example eq. (5)-(8) in https://arxiv.org/abs/1611.00522.
+- coupling_matrix is the only place that says who warms whom, to be replaced by model A.
+- estimation/coupling.py finds K from one day of measurements and says how uncertain it is (matrix_error): 0.2 % when only
+  the racks warm the inlet air, about 3 % when it also wanders by 0.3 degC for other reasons.
+- K can be found only if the racks have different load profiles. When all racks warm up at the same time, matrix_error is
+  large and K must not be used to answer "what if one rack gets more load".
+- K is valid for the air flows of the day on which it was found.
 
 ## Data B: digital state (digital_state.csv, one row per time step and rack)
 
@@ -162,44 +202,96 @@ This is the table to use in the KPIs and in the dashboard, it has no gaps.
 | time_s          | s    | time from the start of the run                                  |
 | rack_id         | -    | rack number                                                     |
 | temp_return_est | degC | estimated return air temperature                                |
-| temp_return_std | degC | its standard deviation, the truth is within 2 of them in 95 %   |
+| temp_return_std | degC | its standard deviation, the truth is within 2 of them in 95 %; it grows when the twin and the thermometer disagree |
 | model_version   | -    | version from model_versions.csv used in this row                |
 
 ## Data B: model versions (model_versions.csv, one row per calibration)
 
 | name             | unit | meaning                                                          |
 |------------------|------|------------------------------------------------------------------|
+| rack_id          | -    | rack number, every rack has its own versions                     |
 | version          | -    | 1 = initial assumptions, 2 = calibrated on day 1, then 3, 4, ... |
 | valid_from_s     | s    | time from which this version is used                             |
 | heat_capacitance | J/K  | thermal capacitance of the rack                                  |
 | air_mass_flow    | kg/s | air mass flow through the rack at the nominal fan speed (0.8)    |
-| uses_thermometer | -    | False = it does not fit the other sensors and is not used        |
+| inlet_offset     | degC | correction added to temp_inlet_meas                              |
+| server_offset    | degC | server thermometer minus inlet air without any heat              |
+| server_resistance | degC/W | warming of a server by 1 W at the nominal air flow            |
+| server_exponent  | -    | with less air it warms more: warming ~ air flow ** -server_exponent |
+| thermometer_offset | degC | how much a dropped thermometer reads too much, 0 = not known to be wrong, NaN = frozen |
+| uses_thermometer | -    | False = the model works without the return air thermometer       |
+| uses_power_meter | -    | False = the heat is calculated from the server thermometer       |
+| fan_can_repeat   | -    | True = this fan sensor often repeats a value, so it is not frozen |
+| knows_cause      | -    | False = several causes fit, temp_return_std covers all of them   |
 | reason           | -    | why the model was changed                                        |
 
 The digital state can be rebuilt from the measurements and this table (run_versions).
+Compare air_mass_flow with version 2 of the same rack to see slow clogging: every small change gives a new version, and only
+the total since day 1 shows that the filter needs cleaning. The reason repeats this total.
 
 ### What the digital state does when something breaks
 
-| what breaks                          | how it is seen                            | reaction                                      |
-|--------------------------------------|-------------------------------------------|-----------------------------------------------|
-| clogged filter                       | temperature and flow meter both change    | new air flow, new model version               |
-| thermometer wrong or frozen          | temperature changes, flow meter does not  | model works without the thermometer           |
-| thermometer silent                   | NaN                                       | model works alone until the sensor is back    |
-| error codes (0 or 85 degC)           | far from the prediction                   | the reading is cut to 3 standard deviations   |
-| power meter or fan sensor silent     | no new reading for 90 s                   | thermometer is trusted more, larger std       |
-| power meter frozen                   | the same value again and again            | as above                                      |
-| supply air temperature changes       | temp_supply_meas                          | used in every step of the filter              |
+The filter uses the thermometer, the power meter, the fan speed and the inlet sensor. An alarm means that they do not fit
+together any more. Then three witnesses decide, which the filter does not use. Every cause leaves a different trace:
+
+| cause                 | flow meter | supply air and other racks | server thermometer | reaction                         |
+|-----------------------|------------|----------------------------|--------------------|----------------------------------|
+| air flow changed      | confirms   | nothing special            | warmer             | new air flow                     |
+| inlet sensor is wrong | no change  | another inlet air          | another inlet air  | sensor corrected by inlet_offset |
+| power meter is wrong  | no change  | nothing special            | another heat       | heat from the server thermometer |
+| thermometer is wrong  | no change  | nothing special            | nothing special    | model works without it           |
+
+- The cause with the smallest distance to the witnesses wins. If the second one is almost as good, the reason says
+  "cannot tell", the model works without the thermometer and temp_return_std covers both causes. The twin asks again every
+  3 h, and when only one cause is left, it gets a new version.
+- No witness sees a wrong thermometer, and none sees a model that does not fit a new load. So "thermometer is wrong" needs an error of at least
+  0.5 degC. Below that the reason says "cannot tell: thermometer is wrong or the model does not fit this load".
+- A witness that was already wrong 2 to 4 h before the alarm is ignored, the reason says which one.
+- A silent witness is left out. Without the server thermometer nobody can tell a wrong power meter from a wrong thermometer.
+- When the thermometer fits the model again for 2 h, at a load similar to the one at the alarm, the disturbance is over and a
+  new version uses the thermometer again.
+- A thermometer that repeats one value for 30 min during an alarm is frozen, then no witness is needed.
+
+These problems are solved without an alarm:
+
+| what breaks                   | how it is seen                         | reaction                                    |
+|-------------------------------|----------------------------------------|---------------------------------------------|
+| thermometer silent            | NaN                                    | model works alone until the sensor is back  |
+| error codes (0 or 85 degC)    | far from the prediction                | the reading is cut to 3 standard deviations |
+| power meter silent or frozen  | nothing for 90 s, same value for 5 min | heat from the server thermometer            |
+| fan or inlet sensor silent    | nothing for 90 s                       | thermometer is trusted more, larger std     |
+| fan or inlet sensor frozen    | the same value for 5 min               | as above                                    |
+| power meter shows 0           | the value 0                            | heat from the server thermometer            |
+| fan sensor shows 0            | the flow meter still sees air          | as for a silent sensor                      |
+| warm air from other racks     | temp_inlet_meas                        | used in every step of the filter            |
+| sensors differ from the start | constant difference on day 1           | inlet_offset and server_offset              |
 
 Known limits:
-- The twin has one heat balance, so it cannot tell which sensor is wrong. It always assumes the return air thermometer.
-  If the power meter or the supply air sensor is wrong instead, the good thermometer is dropped and the error is 1 degC or more.
-- temp_supply_meas has to be measured at the inlet of the rack. A sensor at the cooling unit does not see warm air that
-  flows back to the inlet, and this also looks like a wrong thermometer.
-- Air flow losses below about 5 % give no alarm. After an alarm the twin needs 30 min of data to react.
-- Day 1 is used for the calibration, so the sensors have to be healthy on that day.
-- A power meter with a coarse resolution can repeat a value at a constant load, then it looks frozen.
+- A constant error that the thermometer has from day 1 cannot be seen, the twin follows this thermometer.
+- When the power meter does not work and something else breaks, the reason is often "cannot tell".
+- After "thermometer is wrong" or "cannot tell" the model has nothing to be compared with, so the next problem of this rack
+  gives no alarm until the thermometer fits the model again for 2 h. A thermometer that is wrong by a known offset still shows
+  that something has changed: temp_return_std grows, but the log gets no new row. Two errors that cancel each other are not
+  seen at all (docs/evaluation_B.md, section 6).
+- One server can work harder than the others. If its share of the load changes by 10 %, the server thermometer is ignored
+  and the reason is "cannot tell".
+- An air flow loss is seen from about 3 % during the day load and from about 6 % at night, when the rack is less warm
+  (12 of 12 seeds each).
+  After an alarm the twin needs 30 min of data to react.
+- An alarm needs a large difference for about 25 min and a small one (0.5 degC) for about 55 min. The estimate follows a
+  shorter disturbance of the thermometer a little. docs/false_alarms.md says why.
+- The alarm is chosen for a thermometer that sends every 10 s. It also works with one reading every 90 s, but then many healthy racks that differ
+  from the model raise an alarm (docs/sensitivity.md).
+- Day 1 is used for the calibration, so the sensors have to work on that day. If they do not, the twin runs with the
+  assumptions and the log says so.
+- A sensor with a coarse resolution can repeat a value for more than 5 min, then it looks frozen. Only for the fan sensor this is
+  solved, because real fans can keep exactly the same speed for hours: day 1 shows whether this is normal (fan_can_repeat).
 - C is known to about 6 % after one day and 3.5 % after two days, because it shows only during load steps.
-- scripts/faults_check.py shows the error of the twin in every scenario.
+- scripts/faults_check.py shows the error of the twin in every scenario, scripts/racks_check.py does it for several racks.
+
+## Data B: features (features.csv, one row per time step and rack)
+
+The feature store: the digital state together with the inputs that the twin has used. See docs/state_api.md.
 
 ## Data B: raw telemetry (data/telemetry.py, one row per message)
 
@@ -209,6 +301,18 @@ Known limits:
 | rack_id   | -    | rack number                                              |
 | sensor    | -    | name of the measurement column, for example it_heat_meas |
 | value     | -    | measured value, unit as in the measurement table         |
+
+data/replay.py reads this table from a CSV file and gives it to the twin bit by bit, as if it came live. An MQTT or REST client
+only has to write the same four columns. A value that is no number ("ERR", inf) is skipped and counted in the log. The file is rejected with a clear
+message when a rack has no power meter at all, or when arrival_s does not start with the run (first message after more than 1 h).
+The order of the lines does not matter, and a message written twice changes nothing. But a copy that arrives later, as MQTT can send it, counts as a new
+reading, because a message carries no time of measurement: with 10 % of such copies, 40 s late, the error grows from 0.137 to 0.140 degC (one run, 2 racks).
+
+The log also warns when the median of a sensor does not fit its unit (kW, degF, K, m3/h or %). Without it the mistake stays hidden: with power in kW the
+program ran to the end and calibrated a wrong air flow, and with degF it returned temperatures above 90. A warning does not stop the run.
+
+The first update decides which racks the run has. A rack that sends its first power reading later is skipped with a warning in the log. It needs a new
+run, because every rack is calibrated on day 1.
 
 data/sync.py turns the raw telemetry into the measurement table above:
 - the known delay of every sensor is subtracted from arrival_s,
@@ -227,6 +331,21 @@ data/sync.py turns the raw telemetry into the measurement table above:
 | air_mass_flow_meas | 30 s   | 10 s  |
 | cooling_power_meas | 60 s   | 5 s   |
 | fan_speed_meas     | 10 s   | 5 s   |
+| temp_inlet_meas    | 30 s   | 20 s  |
+| temp_server_meas   | 30 s   | 20 s  |
 
 Every reading is also taken up to 3 s late (jitter). The delays are assumed to be known:
 an error of 10 s in the delay of the thermometer changes the calibrated C by about 8 %.
+
+## Data B: a rack that is not model A (data/mismatch.py)
+
+All other synthetic data come from model A, which the twin also uses. To check the twin honestly, this scenario adds three
+effects that model A does not have. All values are assumptions.
+
+| effect              | value                                    | twice as large |
+|---------------------|------------------------------------------|----------------|
+| second thermal mass | 60 % of C is metal, 400 W/K to the air   | 200 W/K        |
+| slow thermometer    | time constant 60 s                       | 120 s          |
+| hidden heat         | 0 to 600 W that no meter sees, daily     | 0 to 1200 W    |
+
+docs/evaluation_B.md shows the results.

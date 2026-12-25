@@ -1,0 +1,9 @@
+generator,day,racks,rmse,covered,alarms,wrong_cause
+same model,30 % of the usual load,30,0.0381,0.9827,0,0
+same model,130 % of the usual load,30,0.0642,0.9749,0,0
+same model,another load every 30 min,30,0.0569,0.9701,0,0
+same model,supply air +3 degC,30,0.0551,0.9771,0,0
+all three,30 % of the usual load,30,0.2439,0.9458,30,0
+all three,130 % of the usual load,30,0.1915,0.9218,11,0
+all three,another load every 30 min,30,0.3612,0.768,28,2
+all three,supply air +3 degC,30,0.1673,0.9215,0,0

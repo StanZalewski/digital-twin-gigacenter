@@ -23,15 +23,15 @@ def predict(
     temp: float, var: float, inputs: ModelInputs, k: int, heat_capacitance: float
 ) -> tuple[float, float]:
     """Move one step forward with model A and the inputs of row k."""
-    flow, temp_supply = inputs.air_mass_flow[k], inputs.temp_supply[k]
+    flow, temp_inlet = inputs.air_mass_flow[k], inputs.temp_inlet[k]
     decay = 1 - STEP * flow * C_A / heat_capacitance
     # q: errors of all inputs written as errors of the heat balance, in W^2
     balance_var = (
         inputs.heat_var[k]
-        + (C_A * (temp - temp_supply)) ** 2 * inputs.flow_var[k]
-        + (C_A * flow) ** 2 * inputs.supply_var[k]
+        + (C_A * (temp - temp_inlet)) ** 2 * inputs.flow_var[k]
+        + (C_A * flow) ** 2 * inputs.inlet_var[k]
     )
-    temp = room_step(temp, temp_supply, STEP, inputs.it_heat[k], flow, heat_capacitance)
+    temp = room_step(temp, temp_inlet, STEP, inputs.it_heat[k], flow, heat_capacitance)
     return temp, decay**2 * var + (STEP / heat_capacitance) ** 2 * balance_var
 
 
@@ -48,6 +48,7 @@ def run_kalman_filter(
     measurements: pd.DataFrame,
     heat_capacitance: float = HEAT_CAPACITANCE,
     air_mass_flow: float = AIR_MASS_FLOW,
+    inlet_offset: float = 0.0,
 ) -> pd.DataFrame:
     """Estimate the true return temperature from noisy, incomplete measurements.
 
@@ -55,11 +56,12 @@ def run_kalman_filter(
         measurements: Table from the data contract, one rack, one row per step.
         heat_capacitance: C of the rack in J/K.
         air_mass_flow: Flow at the nominal fan speed in kg/s.
+        inlet_offset: Correction of the inlet sensor in degC.
 
     Returns:
         temp_return_est and its standard deviation temp_return_std, in degC.
     """
-    inputs = prepare_inputs(measurements, air_mass_flow)
+    inputs = prepare_inputs(measurements, air_mass_flow, inlet_offset)
     temp, var = START_TEMP, START_VAR
     estimates = np.zeros((len(measurements), 2))
     for k, reading in enumerate(measurements["temp_return_meas"]):

@@ -1,31 +1,46 @@
 """Detect when the rack stops behaving like the model and find out what has changed."""
 import logging
 
-import numpy as np
 import pandas as pd
 
 from data.drift import DRIFT_START_S, DRIFTED_FLOW, add_flow_drift
 from data.generate import FAN_SPEED, add_sensor_faults, simulate_truth
 from estimation.calibrate import calibrate, usable_rows
+from estimation.inputs import MAX_READING_AGE
 from estimation.kalman import log_error, run_kalman_filter
 from scripts.one_rack_check import AIR_MASS_FLOW, HEAT_CAPACITANCE
 
 logger = logging.getLogger(__name__)
 
 DRIFT_WINDOW = 180            # samples, 30 min
-MIN_READINGS = 90             # samples, no alarm if the sensor was silent for longer
-DRIFT_THRESHOLD = 0.3         # degC, alarm level for the median residual
+# A real rack does not follow the model for about 40 min after every load step. In 30 min of data
+# this looks like a fault, in 90 min it is a minority and moves the median only a little
+ALARM_WINDOW = 540            # samples, 90 min
+DRIFT_THRESHOLD = 0.25        # degC, alarm level for the median residual, see docs/false_alarms.md
 RECALIBRATION_READINGS = 180  # samples, 30 min of good data are enough to explain an alarm
 
 
-def detect_drift(measurements: pd.DataFrame, temp_estimates: pd.Series) -> float | None:
-    """Return the time of the first drift alarm in seconds, or None.
+def typical_residual(
+    readings: pd.Series, temp_estimates: pd.Series, window: int = DRIFT_WINDOW
+) -> pd.Series:
+    """Median difference between the thermometer and the estimate in the last rows.
 
-    The median ignores single wild readings and short transients after a load step.
+    The median ignores single wild readings and moves little when a minority of them is wrong.
+    There is no result when the thermometer was silent for more than half of the time. A slow
+    sensor is not silent between two readings, so the time counts and not the number of readings.
     """
-    residual = measurements["temp_return_meas"] - temp_estimates
-    typical_residual = residual.rolling(DRIFT_WINDOW, min_periods=MIN_READINGS).median()
-    is_alarm = typical_residual.abs() > DRIFT_THRESHOLD
+    residual = readings - temp_estimates
+    works = readings.ffill(limit=MAX_READING_AGE).notna()
+    works_long_enough = works.rolling(window, min_periods=1).sum() >= window // 2
+    return residual.rolling(window, min_periods=1).median().where(works_long_enough)
+
+
+def detect_drift(
+    measurements: pd.DataFrame, temp_estimates: pd.Series, checked_s: float = 0.0
+) -> float | None:
+    """Return the time of the first drift alarm after checked_s in seconds, or None."""
+    residual = typical_residual(measurements["temp_return_meas"], temp_estimates, ALARM_WINDOW)
+    is_alarm = (residual.abs() > DRIFT_THRESHOLD) & (measurements["time_s"] >= checked_s)
     if not is_alarm.any():
         return None
     return float(measurements.loc[is_alarm, "time_s"].iloc[0])
@@ -42,20 +57,16 @@ def collect_window(measurements: pd.DataFrame, alarm_s: float) -> pd.DataFrame |
 
 
 def metered_flow(measurements: pd.DataFrame) -> float:
-    """Air flow at the nominal fan speed according to the flow meter."""
-    mean = measurements[["air_mass_flow_meas", "fan_speed_meas"]].mean()
-    return float(mean["air_mass_flow_meas"] / mean["fan_speed_meas"] * FAN_SPEED)
+    """Air flow at the nominal fan speed according to the flow meter, NaN if it is silent.
 
-
-def is_flow_change(old_flow: float, new_flow: float, metered: float) -> bool:
-    """Ask the flow meter who is right: the old air flow or the new one.
-
-    The new flow is calculated from the temperature, so a wrong thermometer gives a wrong
-    flow, but it cannot fool the flow meter. Without a meter the thermometer is trusted.
+    Only rows with both readings count, because the fans can run faster during a gap.
     """
-    if np.isnan(metered):
-        return True
-    return abs(new_flow - metered) < abs(old_flow - metered)
+    flow = measurements["air_mass_flow_meas"]
+    fan_speed = measurements["fan_speed_meas"].ffill(limit=MAX_READING_AGE)
+    has_both = flow.notna() & fan_speed.notna()
+    if not has_both.any() or fan_speed[has_both].mean() == 0:
+        return float("nan")
+    return float(flow[has_both].mean() / fan_speed[has_both].mean() * FAN_SPEED)
 
 
 if __name__ == "__main__":
@@ -72,7 +83,7 @@ if __name__ == "__main__":
     window = collect_window(measurements, alarm_s)
     if window is None:
         raise SystemExit("Not enough data after the alarm")
-    new_flow = calibrate(window, HEAT_CAPACITANCE).air_mass_flow
+    new_flow = calibrate(window, HEAT_CAPACITANCE, inlet_offset=0.0).air_mass_flow
     logger.info("Air flow: model %.3f, true %.3f, recalibrated %.3f, flow meter %.3f kg/s",
                 AIR_MASS_FLOW, DRIFTED_FLOW, new_flow, metered_flow(window))
 

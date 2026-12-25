@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from data.faults import add_error_codes, silence
+from data.faults import add_error_codes, report_zero, silence
 from data.generate import FAILURE_END_S, FAILURE_START_S, add_sensor_faults, simulate_truth
 from data.sync import synchronize
 from estimation.inputs import ModelInputs
@@ -25,8 +25,8 @@ def test_prediction_matches_hand_calculation():
     # and warm the rack by 9000 * 10 / 200 000 = 0.45 degC
     inputs = ModelInputs(
         it_heat=np.array([15_000.0]), air_mass_flow=np.array([1.4906]),
-        temp_supply=np.array([22.0]), heat_var=np.array([450.0**2]),
-        flow_var=np.array([0.1**2]), supply_var=np.array([0.2**2]), age=np.array([0]),
+        temp_inlet=np.array([22.0]), heat_var=np.array([450.0**2]),
+        flow_var=np.array([0.1**2]), inlet_var=np.array([0.2**2]), age=np.array([0]),
     )
 
     temp, var = predict(26.0, 0.01, inputs, 0, heat_capacitance=200_000)
@@ -134,6 +134,14 @@ def test_other_rack_parameters_can_be_used():
     assert rmse((state["temp_return_est"] - truth["temp_return"])[60:]) < 0.08
 
 
+def test_inlet_offset_corrects_a_shifted_inlet_sensor(measurements):
+    shifted = measurements.assign(temp_inlet_meas=measurements["temp_inlet_meas"] + 0.7)
+
+    corrected = run_kalman_filter(shifted, inlet_offset=-0.7)
+
+    pd.testing.assert_frame_equal(corrected, run_kalman_filter(measurements))
+
+
 def test_telemetry_with_lost_messages_does_not_break_the_filter(truth, telemetry):
     is_lost = np.random.default_rng(0).random(len(telemetry)) < 0.2
     table = synchronize(telemetry[~is_lost])
@@ -150,3 +158,11 @@ def test_measurements_are_not_changed(measurements):
     run_kalman_filter(measurements)
 
     pd.testing.assert_frame_equal(measurements, before)
+
+
+@pytest.mark.parametrize("sensor", ["fan_speed_meas", "it_heat_meas"])
+def test_meter_that_reports_zero_does_not_run_away_with_the_filter(sensor, truth, measurements):
+    # A model that believes in 0 air flow would be more than 200 degC too warm after an hour
+    broken = report_zero(measurements, sensor, 34, 35)
+
+    assert filter_error(broken, truth).abs().max() < 3
