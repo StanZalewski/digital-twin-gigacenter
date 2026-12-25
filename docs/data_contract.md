@@ -15,8 +15,6 @@ Interfaces of model A (physical model of one zone cooled by one IHPC device).
 | air_mass_flow_rate | kg/s | air mass flow through the cooling device    |
 | heat_capacitance   | J/K  | thermal capacitance of the zone             |
 | step               | s    | time step dt                                |
-| it_heat_estimate_list | W    | optional, IT heat seen by the controller; None = exact it_heat_list          |
-| pi_controller         | -    | optional, PIController object from model/control.py; None = feedforward only |
 
 Notes:
 - air_mass_flow_rate above M_DOT_MAX (about 14.9 kg/s) is clamped to M_DOT_MAX, a negative value raises ValueError.
@@ -66,22 +64,25 @@ by the feedforward controller in model/control.py (feedforward_mass_flow).
 
 ### Inputs
 
-| name              | unit | meaning                                            |
-|-------------------|------|----------------------------------------------------|
-| temp_return_start | degC | return air temperature at the start of run         |
-| temp_outside_list | degC | outdoor air temperature, one value per step        |
-| temp_supply       | degC | supply air temperature, constant                   |
-| it_heat_list      | W    | IT heat, one value per step                        |
-| temp_ref          | degC | setpoint for the return air temperature            |
-| m_dot_max         | kg/s | upper limit of air mass flow (rack: about 1.86)    |
-| heat_capacitance  | J/K  | thermal capacitance of the zone                    |
-| step              | s    | time step dt                                       |
+| name                  | unit | meaning                                                                      |
+|-----------------------|------|------------------------------------------------------------------------------|
+| temp_return_start     | degC | return air temperature at the start of run                                   |
+| temp_outside_list     | degC | outdoor air temperature, one value per step                                  |
+| temp_supply           | degC | supply air temperature, constant                                             |
+| it_heat_list          | W    | IT heat, one value per step                                                  |
+| temp_ref              | degC | setpoint for the return air temperature                                      |
+| m_dot_max             | kg/s | upper limit of air mass flow (rack: about 1.86)                              |
+| heat_capacitance      | J/K  | thermal capacitance of the zone                                              |
+| step                  | s    | time step dt                                                                 |
+| it_heat_estimate_list | W    | optional, IT heat seen by the controller; None = exact it_heat_list          |
+| pi_controller         | -    | optional, PIController object from model/control.py; None = feedforward only |
 
 Notes:
 - temp_outside_list and it_heat_list must have the same length N, otherwise ValueError.
 - In every step m_dot = it_heat / (C_A * (temp_ref - temp_supply)), clipped to [0, m_dot_max].
 - temp_ref must be greater than temp_supply, otherwise ValueError.
-- The controller uses the exact IT heat (feedforward only, no feedback yet).
+- The controller uses it_heat_estimate_list (if given) for feedforward, and adds the PI correction
+  (if pi_controller is given), clipped to [0, m_dot_max]. The model itself always uses the true it_heat_list.
 
 ### Outputs
 
@@ -90,6 +91,25 @@ Notes:
 | temp_return_list | degC | return air temperature, N + 1 values (first = start) |
 | total_pwr_list   | W    | electric power of one cooling device, N values       |
 | m_dot_list       | kg/s | air mass flow chosen by the controller, N values     |
+
+## Model A: surrogate (model/surrogate.py)
+
+Linear regression that predicts the next return air temperature from the current state,
+compared with the physical model (scripts/surrogate_check.py).
+
+| function           | input                                    | output                                     |
+|--------------------|------------------------------------------|--------------------------------------------|
+| make_dataset       | DataFrame with FEATURES columns          | X (FEATURES at k), y (temp_return at k+1)  |
+| split_by_time      | X, y, time_s                             | day 1 = train, day 2 = test (no shuffle)   |
+| fit_surrogate      | X_train, y_train                         | fitted LinearRegression                    |
+| predict_physical   | X, temp_supply, air_mass_flow, C, step   | one-step physics prediction (degC)         |
+| simulate_surrogate | model, temp_start, it_heat, temp_outside | free-run temperatures, N + 1 values (degC) |
+| rmse               | true values, predicted values            | root mean square error (degC)              |
+
+Notes:
+- FEATURES = temp_return (degC), it_heat (W), temp_outside (degC).
+- Measurements from data B (`*_meas` columns) must be renamed to these names, and rows with NaN removed.
+- simulate_surrogate and euler_loop take plain arrays (`.to_numpy()`), not pandas columns with an index.
 
 ## Time step
 
