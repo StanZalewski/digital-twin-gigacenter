@@ -1,7 +1,9 @@
 import pandas as pd
+import numpy as np
 
-from model.surrogate import make_dataset, split_by_time, fit_surrogate, rmse
-
+from model.surrogate import make_dataset, split_by_time, fit_surrogate, rmse, predict_physical, simulate_surrogate, SECONDS_PER_DAY 
+from scripts.one_rack_check import AIR_MASS_FLOW, HEAT_CAPACITANCE, TEMP_SUPPLY, STEP
+from model.room_dynamics import euler_loop
 
 def surrogate_check():
     df = pd.read_csv("data/generated/truth.csv")
@@ -27,6 +29,20 @@ def surrogate_check():
     print("intercept:", model.intercept_)
     print("RMSE day 2:", rmse(y_test, model.predict(X_test)))
 
+
+    pred_physics = predict_physical(X_test, TEMP_SUPPLY, AIR_MASS_FLOW, HEAT_CAPACITANCE, STEP)  
+    print("RMSE physics day 2:", rmse(y_test, pred_physics))
+
+    truth = pd.read_csv("data/generated/truth.csv")
+    truth_day2 = truth[truth["time_s"] >= SECONDS_PER_DAY]
+    meas_day2 = df[df["time_s"] >= SECONDS_PER_DAY]
+    temp_start = truth_day2["temp_return"].iloc[0]
+    it_heat = meas_day2["it_heat"].to_numpy()
+    temp_outside = meas_day2["temp_outside"].to_numpy()
+    sim_surrogate = simulate_surrogate(model, temp_start, it_heat, temp_outside)
+    sim_physics = euler_loop(temp_start, TEMP_SUPPLY, STEP, it_heat, AIR_MASS_FLOW, HEAT_CAPACITANCE)
+    print("Free-run RMSE surrogate:", rmse(np.array(sim_surrogate)[:-1], truth_day2["temp_return"].to_numpy()))
+    print("Free-run RMSE physics:", rmse(np.array(sim_physics)[:-1], truth_day2["temp_return"].to_numpy()))
 
 if __name__ == "__main__":
     surrogate_check()
