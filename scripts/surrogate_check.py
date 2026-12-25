@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+import matplotlib.pyplot as plt
 
 from model.surrogate import make_dataset, split_by_time, fit_surrogate, rmse, predict_physical, simulate_surrogate, SECONDS_PER_DAY 
 from scripts.one_rack_check import AIR_MASS_FLOW, HEAT_CAPACITANCE, TEMP_SUPPLY, STEP
@@ -43,6 +44,18 @@ def surrogate_check():
     sim_physics = euler_loop(temp_start, TEMP_SUPPLY, STEP, it_heat, AIR_MASS_FLOW, HEAT_CAPACITANCE)
     print("Free-run RMSE surrogate:", rmse(np.array(sim_surrogate)[:-1], truth_day2["temp_return"].to_numpy()))
     print("Free-run RMSE physics:", rmse(np.array(sim_physics)[:-1], truth_day2["temp_return"].to_numpy()))
+
+
+    hours = truth_day2["time_s"].to_numpy() / 3600
+    plt.plot(hours, truth_day2["temp_return"], label="Truth")
+    plt.plot(hours, np.array(sim_physics)[:-1], label="Physics (free-run)")
+    plt.plot(hours, np.array(sim_surrogate)[:-1], label="Surrogate (free-run)")
+    plt.xlabel("Time [h]")
+    plt.ylabel("Return air temperature [°C]")
+    plt.title("Day 2: physics vs surrogate, no temperature measurements")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
 
 if __name__ == "__main__":
     surrogate_check()
