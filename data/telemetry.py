@@ -26,6 +26,8 @@ SENSOR_TIMING = {
     "air_mass_flow_meas": SensorTiming(period_s=30, delay_s=10),
     "cooling_power_meas": SensorTiming(period_s=60, delay_s=5),
     "fan_speed_meas": SensorTiming(period_s=10, delay_s=5),
+    "temp_inlet_meas": SensorTiming(period_s=30, delay_s=20),
+    "temp_server_meas": SensorTiming(period_s=30, delay_s=20),
 }
 
 

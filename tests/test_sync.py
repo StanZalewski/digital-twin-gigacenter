@@ -61,3 +61,9 @@ def test_delay_correction_improves_the_calibration(measurements, telemetry, sync
     raw_error = abs(calibrate(raw).heat_capacitance - ideal_c)
 
     assert synced_error < 0.3 * raw_error
+
+
+def test_message_written_twice_changes_nothing(telemetry):
+    twice = pd.concat([telemetry, telemetry[::7]], ignore_index=True)
+
+    pd.testing.assert_frame_equal(synchronize(twice), synchronize(telemetry))

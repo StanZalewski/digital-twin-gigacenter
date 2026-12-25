@@ -1,0 +1,201 @@
+rack,fault,detector,racks,false_alarms,low,high,delay_h,delay_90_h,missed
+same model,healthy,median 30 min > 0.3 degC (old),200,0.0,0.0,0.0188,,,
+same model,healthy,median 90 min > 0.25 degC (new),200,0.0,0.0,0.0188,,,
+same model,healthy,CUSUM,200,0.0,0.0,0.0188,,,
+same model,healthy,bias as a state,200,0.0,0.0,0.0188,,,
+same model,air flow -10 %,median 30 min > 0.3 degC (old),200,,0.0,0.0188,0.2233,0.3474,0.0
+same model,air flow -10 %,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.5217,0.7891,0.0
+same model,air flow -10 %,CUSUM,200,,0.0,0.0188,0.1896,0.4649,0.0
+same model,air flow -10 %,bias as a state,200,,0.0,0.0188,0.1631,0.3813,0.0
+same model,air flow -5 %,median 30 min > 0.3 degC (old),200,,0.0,0.0188,0.388,0.7651,0.0
+same model,air flow -5 %,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.9116,1.3031,0.0
+same model,air flow -5 %,CUSUM,200,,0.0,0.0188,0.5465,1.2803,0.0
+same model,air flow -5 %,bias as a state,200,,0.0,0.0188,0.4053,0.9778,0.0
+same model,air flow -10 % in 12 h,median 30 min > 0.3 degC (old),200,,0.0,0.0188,4.0065,4.7011,0.0
+same model,air flow -10 % in 12 h,median 90 min > 0.25 degC (new),200,,0.0,0.0188,4.319,4.9304,0.0
+same model,air flow -10 % in 12 h,CUSUM,200,,0.0,0.0188,4.9857,8.1471,0.0
+same model,air flow -10 % in 12 h,bias as a state,200,,0.0,0.0188,4.4348,5.1159,0.0
+same model,thermometer +1 degC,median 30 min > 0.3 degC (old),200,,0.0,0.0188,0.1928,0.2245,0.0
+same model,thermometer +1 degC,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.5039,0.5791,0.0
+same model,thermometer +1 degC,CUSUM,200,,0.0,0.0188,0.1494,0.1754,0.0
+same model,thermometer +1 degC,bias as a state,200,,0.0,0.0188,0.1271,0.1554,0.0
+same model,thermometer +0.5 degC,median 30 min > 0.3 degC (old),200,,0.0,0.0188,0.3472,0.4339,0.0
+same model,thermometer +0.5 degC,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.8957,1.0257,0.0
+same model,thermometer +0.5 degC,CUSUM,200,,0.0,0.0188,0.5198,0.7197,0.0
+same model,thermometer +0.5 degC,bias as a state,200,,0.0,0.0188,0.3876,0.5813,0.0
+same model,power meter +1.5 kW,median 30 min > 0.3 degC (old),200,,0.0,0.0188,0.2296,0.2711,0.0
+same model,power meter +1.5 kW,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.5458,0.6239,0.0
+same model,power meter +1.5 kW,CUSUM,200,,0.0,0.0188,0.2044,0.2394,0.0
+same model,power meter +1.5 kW,bias as a state,200,,0.0,0.0188,0.1726,0.2063,0.0
+same model,power meter +0.75 kW,median 30 min > 0.3 degC (old),200,,0.0,0.0188,0.3915,0.483,0.0
+same model,power meter +0.75 kW,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.948,1.105,0.0
+same model,power meter +0.75 kW,CUSUM,200,,0.0,0.0188,0.5921,0.8025,0.0
+same model,power meter +0.75 kW,bias as a state,200,,0.0,0.0188,0.4454,0.5717,0.0
+same model,inlet sensor +0.5 degC,median 30 min > 0.3 degC (old),200,,0.0,0.0188,0.399,0.4854,0.0
+same model,inlet sensor +0.5 degC,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.9655,1.0917,0.0
+same model,inlet sensor +0.5 degC,CUSUM,200,,0.0,0.0188,0.611,0.8099,0.0
+same model,inlet sensor +0.5 degC,bias as a state,200,,0.0,0.0188,0.4715,0.6191,0.0
+same model,thermometer frozen,median 30 min > 0.3 degC (old),200,,0.0,0.0188,0.7041,9.2716,0.0
+same model,thermometer frozen,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.6938,9.6543,0.0
+same model,thermometer frozen,CUSUM,200,,0.0,0.0188,1.3374,9.0938,0.0
+same model,thermometer frozen,bias as a state,200,,0.0,0.0188,1.3634,9.2351,0.0
+second thermal mass,healthy,median 30 min > 0.3 degC (old),200,33.0,0.12,0.2227,,,
+second thermal mass,healthy,median 90 min > 0.25 degC (new),200,0.0,0.0,0.0188,,,
+second thermal mass,healthy,CUSUM,200,0.0,0.0,0.0188,,,
+second thermal mass,healthy,bias as a state,200,0.0,0.0,0.0188,,,
+second thermal mass,air flow -10 %,median 30 min > 0.3 degC (old),182,,0.0,0.0207,0.2196,0.3568,0.0
+second thermal mass,air flow -10 %,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.5299,0.8179,0.0
+second thermal mass,air flow -10 %,CUSUM,200,,0.0,0.0188,0.1824,0.4789,0.0
+second thermal mass,air flow -10 %,bias as a state,200,,0.0,0.0188,0.1593,0.4453,0.0
+second thermal mass,air flow -5 %,median 30 min > 0.3 degC (old),182,,0.0,0.0207,0.3974,0.9998,0.0
+second thermal mass,air flow -5 %,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.922,1.3872,0.0
+second thermal mass,air flow -5 %,CUSUM,200,,0.0,0.0188,0.5683,1.5566,0.0
+second thermal mass,air flow -5 %,bias as a state,200,,0.0,0.0188,0.4224,1.2815,0.0
+second thermal mass,air flow -10 % in 12 h,median 30 min > 0.3 degC (old),182,,0.0,0.0207,4.0016,4.6709,0.0
+second thermal mass,air flow -10 % in 12 h,median 90 min > 0.25 degC (new),200,,0.0,0.0188,4.3095,4.8463,0.0
+second thermal mass,air flow -10 % in 12 h,CUSUM,200,,0.0,0.0188,4.9349,5.5344,0.0
+second thermal mass,air flow -10 % in 12 h,bias as a state,200,,0.0,0.0188,4.3843,4.8952,0.0
+second thermal mass,thermometer +1 degC,median 30 min > 0.3 degC (old),182,,0.0,0.0207,0.1969,0.2325,0.0
+second thermal mass,thermometer +1 degC,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.5141,0.5918,0.0
+second thermal mass,thermometer +1 degC,CUSUM,200,,0.0,0.0188,0.1517,0.1826,0.0
+second thermal mass,thermometer +1 degC,bias as a state,200,,0.0,0.0188,0.1291,0.1611,0.0
+second thermal mass,thermometer +0.5 degC,median 30 min > 0.3 degC (old),182,,0.0,0.0207,0.3565,0.4486,0.0
+second thermal mass,thermometer +0.5 degC,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.9171,1.0595,0.0
+second thermal mass,thermometer +0.5 degC,CUSUM,200,,0.0,0.0188,0.5336,0.7454,0.0
+second thermal mass,thermometer +0.5 degC,bias as a state,200,,0.0,0.0188,0.3979,0.6186,0.0
+second thermal mass,power meter +1.5 kW,median 30 min > 0.3 degC (old),182,,0.0,0.0207,0.2209,0.2639,0.0
+second thermal mass,power meter +1.5 kW,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.5349,0.6037,0.0
+second thermal mass,power meter +1.5 kW,CUSUM,200,,0.0,0.0188,0.189,0.2239,0.0
+second thermal mass,power meter +1.5 kW,bias as a state,200,,0.0,0.0188,0.1609,0.1934,0.0
+second thermal mass,power meter +0.75 kW,median 30 min > 0.3 degC (old),182,,0.0,0.0207,0.3826,0.4796,0.0
+second thermal mass,power meter +0.75 kW,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.9251,1.1013,0.0
+second thermal mass,power meter +0.75 kW,CUSUM,200,,0.0,0.0188,0.5633,0.7583,0.0
+second thermal mass,power meter +0.75 kW,bias as a state,200,,0.0,0.0188,0.4177,0.5642,0.0
+second thermal mass,inlet sensor +0.5 degC,median 30 min > 0.3 degC (old),182,,0.0,0.0207,0.3901,0.4757,0.0
+second thermal mass,inlet sensor +0.5 degC,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.9466,1.0955,0.0
+second thermal mass,inlet sensor +0.5 degC,CUSUM,200,,0.0,0.0188,0.5758,0.7912,0.0
+second thermal mass,inlet sensor +0.5 degC,bias as a state,200,,0.0,0.0188,0.4464,0.5864,0.0
+second thermal mass,thermometer frozen,median 30 min > 0.3 degC (old),182,,0.0,0.0207,0.7195,9.4183,0.0
+second thermal mass,thermometer frozen,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.7406,9.7091,0.0
+second thermal mass,thermometer frozen,CUSUM,200,,0.0,0.0188,1.3331,9.091,0.0
+second thermal mass,thermometer frozen,bias as a state,200,,0.0,0.0188,1.2724,9.0669,0.0
+all three,healthy,median 30 min > 0.3 degC (old),200,97.0,0.4167,0.5539,,,
+all three,healthy,median 90 min > 0.25 degC (new),200,2.0,0.0027,0.0357,,,
+all three,healthy,CUSUM,200,0.0,0.0,0.0188,,,
+all three,healthy,bias as a state,200,0.0,0.0,0.0188,,,
+all three,air flow -10 %,median 30 min > 0.3 degC (old),133,,0.0,0.0281,0.2308,0.3296,0.0
+all three,air flow -10 %,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.5316,0.7151,0.0
+all three,air flow -10 %,CUSUM,200,,0.0,0.0188,0.1909,0.4119,0.0
+all three,air flow -10 %,bias as a state,200,,0.0,0.0188,0.1689,0.3486,0.0
+all three,air flow -5 %,median 30 min > 0.3 degC (old),133,,0.0,0.0281,0.3994,0.921,0.0
+all three,air flow -5 %,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.9142,1.4612,0.0
+all three,air flow -5 %,CUSUM,200,,0.0,0.0188,0.5485,2.0062,0.0
+all three,air flow -5 %,bias as a state,200,,0.0,0.0188,0.4213,1.4333,0.0
+all three,air flow -10 % in 12 h,median 30 min > 0.3 degC (old),133,,0.0,0.0281,3.7107,4.5397,0.0
+all three,air flow -10 % in 12 h,median 90 min > 0.25 degC (new),200,,0.0,0.0188,3.9375,4.8606,0.0
+all three,air flow -10 % in 12 h,CUSUM,200,,0.0,0.0188,4.6386,5.3689,0.0
+all three,air flow -10 % in 12 h,bias as a state,200,,0.0,0.0188,4.2831,4.9969,0.0
+all three,thermometer +1 degC,median 30 min > 0.3 degC (old),133,,0.0,0.0281,0.1846,0.2493,0.0
+all three,thermometer +1 degC,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.4879,0.6645,0.0
+all three,thermometer +1 degC,CUSUM,200,,0.0,0.0188,0.1434,0.1868,0.0
+all three,thermometer +1 degC,bias as a state,200,,0.0,0.0188,0.1166,0.1899,0.0
+all three,thermometer +0.5 degC,median 30 min > 0.3 degC (old),133,,0.0,0.0281,0.339,0.4851,0.0
+all three,thermometer +0.5 degC,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.8579,1.2676,0.0
+all three,thermometer +0.5 degC,CUSUM,200,,0.0,0.0188,0.4676,1.2913,0.0
+all three,thermometer +0.5 degC,bias as a state,200,,0.0,0.0188,0.3714,0.9149,0.0
+all three,power meter +1.5 kW,median 30 min > 0.3 degC (old),133,,0.0,0.0281,0.237,0.2921,0.0
+all three,power meter +1.5 kW,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.5594,0.6529,0.0
+all three,power meter +1.5 kW,CUSUM,200,,0.0,0.0188,0.2106,0.2549,0.0
+all three,power meter +1.5 kW,bias as a state,200,,0.0,0.0188,0.1815,0.2325,0.0
+all three,power meter +0.75 kW,median 30 min > 0.3 degC (old),133,,0.0,0.0281,0.4015,0.5186,0.0
+all three,power meter +0.75 kW,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.9697,1.2225,0.0
+all three,power meter +0.75 kW,CUSUM,200,,0.0,0.0188,0.6011,0.9635,0.0
+all three,power meter +0.75 kW,bias as a state,200,,0.0,0.0188,0.4613,0.7888,0.0
+all three,inlet sensor +0.5 degC,median 30 min > 0.3 degC (old),133,,0.0,0.0281,0.4156,0.5652,0.0
+all three,inlet sensor +0.5 degC,median 90 min > 0.25 degC (new),200,,0.0,0.0188,1.0246,1.2845,0.0
+all three,inlet sensor +0.5 degC,CUSUM,200,,0.0,0.0188,0.6812,1.2003,0.0
+all three,inlet sensor +0.5 degC,bias as a state,200,,0.0,0.0188,0.5315,1.028,0.0
+all three,thermometer frozen,median 30 min > 0.3 degC (old),133,,0.0,0.0281,1.5179,9.5709,0.0
+all three,thermometer frozen,median 90 min > 0.25 degC (new),200,,0.0,0.0188,0.7294,9.6621,0.0
+all three,thermometer frozen,CUSUM,200,,0.0,0.0188,1.4737,9.0376,0.0
+all three,thermometer frozen,bias as a state,200,,0.0,0.0188,1.5363,9.5786,0.0
+"all three, other load every day",healthy,median 30 min > 0.3 degC (old),200,138.0,0.6228,0.75,,,
+"all three, other load every day",healthy,median 90 min > 0.25 degC (new),200,50.0,0.1951,0.3143,,,
+"all three, other load every day",healthy,CUSUM,200,12.0,0.0347,0.1019,,,
+"all three, other load every day",healthy,bias as a state,200,7.0,0.0171,0.0705,,,
+"all three, other load every day",air flow -10 %,median 30 min > 0.3 degC (old),108,,0.0,0.0343,0.2329,0.3611,0.0
+"all three, other load every day",air flow -10 %,median 90 min > 0.25 degC (new),177,,0.0,0.0212,0.5223,0.7645,0.0
+"all three, other load every day",air flow -10 %,CUSUM,196,,0.0,0.0192,0.1895,0.4421,0.0
+"all three, other load every day",air flow -10 %,bias as a state,199,,0.0,0.0189,0.1651,0.3778,0.0
+"all three, other load every day",air flow -5 %,median 30 min > 0.3 degC (old),108,,0.0,0.0343,0.3937,0.8907,0.0
+"all three, other load every day",air flow -5 %,median 90 min > 0.25 degC (new),177,,0.0,0.0212,0.9037,1.4361,0.0
+"all three, other load every day",air flow -5 %,CUSUM,196,,0.0,0.0192,0.5395,1.996,0.0
+"all three, other load every day",air flow -5 %,bias as a state,199,,0.0,0.0189,0.4073,1.6118,0.0
+"all three, other load every day",air flow -10 % in 12 h,median 30 min > 0.3 degC (old),108,,0.0,0.0343,3.607,4.6037,0.0
+"all three, other load every day",air flow -10 % in 12 h,median 90 min > 0.25 degC (new),177,,0.0,0.0212,3.8398,4.6613,0.0
+"all three, other load every day",air flow -10 % in 12 h,CUSUM,196,,0.0,0.0192,4.4623,5.328,0.0
+"all three, other load every day",air flow -10 % in 12 h,bias as a state,199,,0.0,0.0189,4.1565,4.9333,0.0
+"all three, other load every day",thermometer +1 degC,median 30 min > 0.3 degC (old),108,,0.0,0.0343,0.1885,0.2512,0.0
+"all three, other load every day",thermometer +1 degC,median 90 min > 0.25 degC (new),177,,0.0,0.0212,0.4766,0.655,0.0
+"all three, other load every day",thermometer +1 degC,CUSUM,196,,0.0,0.0192,0.1422,0.1853,0.0
+"all three, other load every day",thermometer +1 degC,bias as a state,199,,0.0,0.0189,0.1147,0.1905,0.0
+"all three, other load every day",thermometer +0.5 degC,median 30 min > 0.3 degC (old),108,,0.0,0.0343,0.3273,0.5132,0.0
+"all three, other load every day",thermometer +0.5 degC,median 90 min > 0.25 degC (new),177,,0.0,0.0212,0.8441,1.2512,0.0
+"all three, other load every day",thermometer +0.5 degC,CUSUM,196,,0.0,0.0192,0.4438,1.0785,0.0
+"all three, other load every day",thermometer +0.5 degC,bias as a state,199,,0.0,0.0189,0.3568,0.8454,0.0
+"all three, other load every day",power meter +1.5 kW,median 30 min > 0.3 degC (old),108,,0.0,0.0343,0.2385,0.2882,0.0
+"all three, other load every day",power meter +1.5 kW,median 90 min > 0.25 degC (new),177,,0.0,0.0212,0.567,0.6708,0.0
+"all three, other load every day",power meter +1.5 kW,CUSUM,196,,0.0,0.0192,0.2136,0.2564,0.0
+"all three, other load every day",power meter +1.5 kW,bias as a state,199,,0.0,0.0189,0.188,0.2328,0.0
+"all three, other load every day",power meter +0.75 kW,median 30 min > 0.3 degC (old),108,,0.0,0.0343,0.4022,0.5229,0.0
+"all three, other load every day",power meter +0.75 kW,median 90 min > 0.25 degC (new),177,,0.0,0.0212,1.011,1.2579,0.0
+"all three, other load every day",power meter +0.75 kW,CUSUM,196,,0.0,0.0192,0.6134,1.0568,0.0
+"all three, other load every day",power meter +0.75 kW,bias as a state,199,,0.0,0.0189,0.4767,0.8312,0.0
+"all three, other load every day",inlet sensor +0.5 degC,median 30 min > 0.3 degC (old),108,,0.0,0.0343,0.421,0.5828,0.0
+"all three, other load every day",inlet sensor +0.5 degC,median 90 min > 0.25 degC (new),177,,0.0,0.0212,1.0529,1.3027,0.0
+"all three, other load every day",inlet sensor +0.5 degC,CUSUM,196,,0.0,0.0192,0.7117,1.2966,0.0
+"all three, other load every day",inlet sensor +0.5 degC,bias as a state,199,,0.0,0.0189,0.5399,1.2155,0.0
+"all three, other load every day",thermometer frozen,median 30 min > 0.3 degC (old),108,,0.0,0.0343,0.8793,9.5071,0.0
+"all three, other load every day",thermometer frozen,median 90 min > 0.25 degC (new),177,,0.0,0.0212,0.71,9.7027,0.0
+"all three, other load every day",thermometer frozen,CUSUM,196,,0.0,0.0192,1.7569,9.3561,0.0
+"all three, other load every day",thermometer frozen,bias as a state,199,,0.0,0.0189,1.9509,9.6103,0.0
+"all three, twice as large",healthy,median 30 min > 0.3 degC (old),200,200.0,0.9812,1.0,,,
+"all three, twice as large",healthy,median 90 min > 0.25 degC (new),200,200.0,0.9812,1.0,,,
+"all three, twice as large",healthy,CUSUM,200,144.0,0.6541,0.7776,,,
+"all three, twice as large",healthy,bias as a state,200,108.0,0.4708,0.6077,,,
+"all three, twice as large",air flow -10 %,median 30 min > 0.3 degC (old),0,,0.0,1.0,,,0.0
+"all three, twice as large",air flow -10 %,median 90 min > 0.25 degC (new),11,,0.0,0.2588,0.5863,0.7398,0.0
+"all three, twice as large",air flow -10 %,CUSUM,93,,0.0,0.0397,0.1983,0.3623,0.0
+"all three, twice as large",air flow -10 %,bias as a state,128,,0.0,0.0291,0.1872,0.3392,0.0
+"all three, twice as large",air flow -5 %,median 30 min > 0.3 degC (old),0,,0.0,1.0,,,0.0
+"all three, twice as large",air flow -5 %,median 90 min > 0.25 degC (new),11,,0.0,0.2588,0.9184,1.7315,0.0
+"all three, twice as large",air flow -5 %,CUSUM,93,,0.0,0.0397,0.6315,2.8559,0.0
+"all three, twice as large",air flow -5 %,bias as a state,128,,0.0,0.0291,0.4631,1.8247,0.0
+"all three, twice as large",air flow -10 % in 12 h,median 30 min > 0.3 degC (old),0,,0.0,1.0,,,0.0
+"all three, twice as large",air flow -10 % in 12 h,median 90 min > 0.25 degC (new),11,,0.0,0.2588,3.2377,4.578,0.0
+"all three, twice as large",air flow -10 % in 12 h,CUSUM,93,,0.0,0.0397,4.2174,5.3494,0.0
+"all three, twice as large",air flow -10 % in 12 h,bias as a state,128,,0.0,0.0291,3.9512,5.0791,0.0
+"all three, twice as large",thermometer +1 degC,median 30 min > 0.3 degC (old),0,,0.0,1.0,,,0.0
+"all three, twice as large",thermometer +1 degC,median 90 min > 0.25 degC (new),11,,0.0,0.2588,0.4555,0.7259,0.0
+"all three, twice as large",thermometer +1 degC,CUSUM,93,,0.0,0.0397,0.1392,0.2272,0.0
+"all three, twice as large",thermometer +1 degC,bias as a state,128,,0.0,0.0291,0.1088,0.2607,0.0
+"all three, twice as large",thermometer +0.5 degC,median 30 min > 0.3 degC (old),0,,0.0,1.0,,,0.0
+"all three, twice as large",thermometer +0.5 degC,median 90 min > 0.25 degC (new),11,,0.0,0.2588,0.8405,1.1843,0.0
+"all three, twice as large",thermometer +0.5 degC,CUSUM,93,,0.0,0.0397,0.4294,2.4257,0.0
+"all three, twice as large",thermometer +0.5 degC,bias as a state,128,,0.0,0.0291,0.3358,2.0932,0.0
+"all three, twice as large",power meter +1.5 kW,median 30 min > 0.3 degC (old),0,,0.0,1.0,,,0.0
+"all three, twice as large",power meter +1.5 kW,median 90 min > 0.25 degC (new),11,,0.0,0.2588,0.6141,0.7004,0.0
+"all three, twice as large",power meter +1.5 kW,CUSUM,93,,0.0,0.0397,0.2311,0.2911,0.0
+"all three, twice as large",power meter +1.5 kW,bias as a state,128,,0.0,0.0291,0.2004,0.2645,0.0
+"all three, twice as large",power meter +0.75 kW,median 30 min > 0.3 degC (old),0,,0.0,1.0,,,0.0
+"all three, twice as large",power meter +0.75 kW,median 90 min > 0.25 degC (new),11,,0.0,0.2588,1.1083,1.3313,0.0
+"all three, twice as large",power meter +0.75 kW,CUSUM,93,,0.0,0.0397,0.6153,1.707,0.0
+"all three, twice as large",power meter +0.75 kW,bias as a state,128,,0.0,0.0291,0.5011,1.1628,0.0
+"all three, twice as large",inlet sensor +0.5 degC,median 30 min > 0.3 degC (old),0,,0.0,1.0,,,0.0
+"all three, twice as large",inlet sensor +0.5 degC,median 90 min > 0.25 degC (new),11,,0.0,0.2588,1.1544,1.3313,0.0
+"all three, twice as large",inlet sensor +0.5 degC,CUSUM,93,,0.0,0.0397,0.7803,2.3994,0.0
+"all three, twice as large",inlet sensor +0.5 degC,bias as a state,128,,0.0,0.0291,0.6187,2.7065,0.0
+"all three, twice as large",thermometer frozen,median 30 min > 0.3 degC (old),0,,0.0,1.0,,,0.0
+"all three, twice as large",thermometer frozen,median 90 min > 0.25 degC (new),11,,0.0,0.2588,0.9593,6.542,0.0
+"all three, twice as large",thermometer frozen,CUSUM,93,,0.0,0.0397,1.1991,9.966,0.0
+"all three, twice as large",thermometer frozen,bias as a state,128,,0.0,0.0291,1.6918,10.2434,0.0
