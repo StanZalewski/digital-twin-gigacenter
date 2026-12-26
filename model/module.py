@@ -1,16 +1,12 @@
 import numpy as np
 
-from model.cooling import heat_dissipation_comp, total_pwr_usage
+from model.cooling import comp_heat_array, total_pwr_usage
 from model.room_dynamics import room_step
 
 
 def module_power(temp_outside, temp_return_list, temp_supply, m_dot_list):
     m_dot_total = np.sum(m_dot_list)
-    
-    comp_heat = 0
-    for temp_return, m_dot in zip(temp_return_list, m_dot_list):
-        comp_heat += heat_dissipation_comp(temp_outside, temp_return, temp_supply, m_dot)
-   
+    comp_heat = np.sum(comp_heat_array(temp_outside, temp_return_list, temp_supply, m_dot_list))
     return total_pwr_usage(comp_heat, m_dot_total)
 
 

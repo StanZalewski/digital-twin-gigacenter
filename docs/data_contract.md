@@ -142,6 +142,33 @@ Notes:
 - Power is calculated from the temperatures at the start of the step, as in model_a_step.
 - scripts/module_check.py: 8 racks, rack i starts its day load i hours later.
 
+## Model A: hall (scripts/hall_check.py)
+
+Whole hall built from modules (one cooling device + 8 racks each). Modules do not influence each other,
+so modules with the same load schedule behave the same: each schedule ("module type") is simulated once
+and multiplied by the number of modules of that type. The result is exact, not an approximation.
+
+| Parameter              | Value                    | Note                                                     |
+|------------------------|--------------------------|----------------------------------------------------------|
+| installed IT capacity  | 1 GW                     | assumption, all racks at 15 kW at the same time          |
+| number of modules      | 8 333                    | 1 GW / 120 kW (MAX_COOL_PWR of one device)               |
+| racks per module       | 8                        | rack i starts its day load i hours later                 |
+| module schedule shift  | normal, mean 0, std 1.5 h | assumption, rounded to 0.25 h, seed 42                  |
+| rack load              | 15 kW day (8-20 h), 6 kW night | assumption, step change, no ramp                   |
+
+Outputs (one value per time step, in W):
+
+| name          | unit | meaning                                                   |
+|---------------|------|-----------------------------------------------------------|
+| it_total      | W    | IT power of the whole hall                                |
+| cooling_total | W    | electric power of all cooling devices (compressors + fans) |
+
+Notes:
+- With seed 42 the IT power goes from about 410 MW (night) to about 990 MW (afternoon).
+- The cooling peak (about 168 MW) is at about 15:00, when it is warmest outside, not at the IT peak.
+- The air flow is constant (no controller), so the fans use about 77 MW also at night.
+- Compressor heat uses comp_heat_array (model/cooling.py), which works on numpy arrays without a Python loop.
+
 ## Time step
 
 - Default step: 10 s.

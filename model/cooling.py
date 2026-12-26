@@ -1,3 +1,4 @@
+import numpy as np
 from model.steady_state import C_A
 
 EFFICIENCY_HEAT_DUMP = 0.65                     # -, heat pipe heat exchange effectiveness, manufacturer minimum 65 % ([6] sec. 5.1), assumed constant
@@ -33,6 +34,12 @@ def heat_dissipation_comp(temp_outside, temp_return, temp_supply, air_mass_flow_
     else:
         return comp_heat
 
+def comp_heat_array(temp_outside, temp_return, temp_supply, m_dot):
+    # works on numpy arrays of any shape, no Python loop
+    total = heat_dissipation(temp_return, temp_supply, m_dot)
+    free = np.where(temp_outside < temp_return, EFFICIENCY_HEAT_DUMP * m_dot * C_A * (temp_return - temp_outside), 0)
+    return np.maximum(total - free, 0)
+
 def compressor_power_usage(heat_dissipation, cop_compressor = COP_COMP):
     return heat_dissipation / cop_compressor
 
@@ -43,3 +50,4 @@ def fan_power_usage(air_mass_flow_rate, max_fan_power=MAX_EVAPORATOR_FAN_PWR ):
 
 def total_pwr_usage(comp_heat, air_mass_flow_rate):
     return compressor_power_usage(comp_heat) + CONDENSER_FAN_IN_SYSTEM * fan_power_usage(air_mass_flow_rate, MAX_CONDENSER_FAN_PWR) + EVAPORATOR_FAN_IN_SYSTEM * fan_power_usage(air_mass_flow_rate, MAX_EVAPORATOR_FAN_PWR)
+
