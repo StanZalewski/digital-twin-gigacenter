@@ -5,8 +5,7 @@ venv/
 # Python cache files
 __pycache__/
 *.pyc
-.pytest_cache/
-git 
+.pytest_cache/ 
 # macOS
 .DS_Store
 data/generated/
