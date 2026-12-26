@@ -111,6 +111,37 @@ Notes:
 - Measurements from data B (`*_meas` columns) must be renamed to these names, and rows with NaN removed.
 - simulate_surrogate and euler_loop take plain arrays (`.to_numpy()`), not pandas columns with an index.
 
+## Model A: module (model/module.py)
+
+One cooling device (IHPC) serves several racks (RACKS_PER_DEVICE = 8). Every rack has its own return air
+temperature, all racks share the supply air temperature and the electric power of the device.
+
+### module_step (one time step for all racks of the device)
+
+| name              | unit | meaning                                              |
+|-------------------|------|------------------------------------------------------|
+| temp_return_array | degC | return air temperature of every rack, numpy array (N,) |
+| temp_outside      | degC | outdoor air temperature                              |
+| temp_supply       | degC | supply air temperature, the same for all racks       |
+| it_heat_array     | W    | IT heat of every rack, numpy array (N,)              |
+| m_dot_array       | kg/s | air mass flow of every rack, numpy array (N,)        |
+| heat_capacitance  | J/K  | thermal capacitance of one rack                      |
+| step              | s    | time step dt                                         |
+
+Outputs: temp_return_next (degC, numpy array (N,)) and power (W, electric power of the whole device).
+
+### module_power
+
+Electric power of the device: compressor heat is the sum over racks (linear), fan power is calculated
+from the total air flow of all racks (cubic law). Example: 8 racks at 1.4906 kg/s give 9.2 kW of fan power,
+not 8 x 18 W.
+
+Notes:
+- Arguments must be numpy arrays, not lists.
+- The total air flow must not exceed M_DOT_MAX of the device (about 14.9 kg/s), otherwise ValueError.
+- Power is calculated from the temperatures at the start of the step, as in model_a_step.
+- scripts/module_check.py: 8 racks, rack i starts its day load i hours later.
+
 ## Time step
 
 - Default step: 10 s.
